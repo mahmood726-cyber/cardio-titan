@@ -18,6 +18,11 @@ Interpretation (assumption, recorded): "Cochrane criteria" = Cochrane's machine-
 RCTs (the threshold used for the Cochrane RCT Classifier) validated on held-out reviews, plus Cochrane eligibility text as model input.
 This is the bar encoded in tests/test_blinded_acceptance.py; it is not relaxed anywhere.
 
+User amendment (2026-12-01): "I will accept 97 percent" -> interpreted as >=97% AI-screened, i.e. human_fraction <= 3%.
+Recall >= 0.99 is NOT relaxed (assumption; user to correct if "97" meant recall). 1% human remains a reported stretch target.
+Scope amendment: sources "mainly PubMed and CT.gov"; ISRCTN kept as a minor third source. Deliverable includes a stored
+universe table of every cardiology RCT with PICO (CT.gov structured; PubMed abstract-extracted), built from open meta-analyses + registries.
+
 ## Non-goals
 Full-text screening, extraction, RoB, non-cardiology topics, any source beyond the three.
 

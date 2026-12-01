@@ -20,7 +20,8 @@ from cardiotitan.split import split_of  # noqa: E402
 MIN_POOLED_RECALL = 0.99
 MIN_MACRO_RECALL = 0.99
 MIN_FRAC_REVIEWS_RECALL_95 = 0.95
-MAX_HUMAN_FRACTION = 0.01
+# User instruction 2026-12-01: "I will accept 97 percent" => human share <= 3% (was 1%). Recall bar stays 0.99.
+MAX_HUMAN_FRACTION = 0.03  # stretch goal 0.01 is still reported
 MIN_SEALED_REVIEWS = 30
 MIN_SEALED_INCLUDES = 500
 MIN_GOLD_REVIEWS = 5

@@ -39,9 +39,8 @@ def flat(st):
     arms, out = p.get("armsInterventionsModule", {}), p.get("outcomesModule", {})
     refs = p.get("referencesModule", {}).get("references", []) or []
     status = p.get("statusModule", {})
-    anc = [a.lower() for a in (st.get("derivedSection", {}).get("conditionBrowseModule", {}).get("ancestors", []) or [])]
     anc = [a["term"].lower() if isinstance(a, dict) else a for a in (st.get("derivedSection", {}).get("conditionBrowseModule", {}).get("ancestors", []) or [])]
-    leaves = [x["name"] for x in (st.get("derivedSection", {}).get("conditionBrowseModule", {}).get("meshes", []) or [])]
+    leaves = [x.get("term") or x.get("name") or "" for x in (st.get("derivedSection", {}).get("conditionBrowseModule", {}).get("meshes", []) or [])]
     return dict(
         nct_id=ident.get("nctId"), title=ident.get("briefTitle", ""), official_title=ident.get("officialTitle", ""),
         acronym=ident.get("acronym", ""), summary=desc.get("briefSummary", ""), conditions=cond.get("conditions", []),

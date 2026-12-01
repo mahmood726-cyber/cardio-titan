@@ -32,6 +32,14 @@ cardiology RCTs from the universe not included in the review (replaces MeSH-topi
 included trials is itself measured and reported as a ceiling; (4) deployment search space = this universe.
 Tests for coverage + linkage are added before use.
 
+## Amendment 2 (2026-12-01): universe table with PICO; 3% human accepted
+- `universe.parquet`: one row per cardiology RCT (key = NCT/ISRCTN/PMID, merged by registry<->publication links).
+  PICO fields: CT.gov = conditions + eligibility (P), interventions (I), arm groups (C), primary outcomes (O) from the API;
+  PubMed = rule-based extraction from structured abstract sections first, model-assisted only if validated against CT.gov
+  pairs (linked NCT<->PMID gives free supervision). Never fabricate a missing PICO element: leave null + flag.
+- Screening becomes: (a) closed-world match of a candidate to the universe, (b) criteria-conditioned relevance of that
+  trial's PICO + text to the review's eligibility criteria. Acceptance bar: recall >= 0.99, human share <= 3% (stretch 1%).
+
 ## Honest risk register
 - 1% human at 99% recall needs ~99% specificity at 99% recall; TITAN-SR reports ~90%. Cardio-only + RCT pre-filter + criteria conditioning is the lever. If unreachable, the report states achieved human_fraction.
 - Proxy negatives are noisy -> specificity understated (conservative); recall unaffected.
