@@ -13,6 +13,11 @@ Operational definition (measured, never assumed):
 If the data say 1% is not reachable, the report states the achieved human_fraction
 at recall >= 0.99; it does not relabel the target.
 
+User restatement (2026-12-01): "like TITAN-SR except pass Cochrane criteria with 99% AI / 1% human in cardiology RCTs only; TITAN-SR needs ~10% human."
+Interpretation (assumption, recorded): "Cochrane criteria" = Cochrane's machine-screening bar of recall >= 99% of eligible
+RCTs (the threshold used for the Cochrane RCT Classifier) validated on held-out reviews, plus Cochrane eligibility text as model input.
+This is the bar encoded in tests/test_blinded_acceptance.py; it is not relaxed anywhere.
+
 ## Non-goals
 Full-text screening, extraction, RoB, non-cardiology topics, any source beyond the three.
 
