@@ -1,0 +1,7 @@
+PROGRESS.md
+data/raw/
+data/processed/
+__pycache__/
+*.pyc
+outputs/cache/
+.pytest_cache/
