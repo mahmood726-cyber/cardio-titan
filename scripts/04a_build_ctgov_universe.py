@@ -51,6 +51,19 @@ def flat(st):
         pmids=[r["pmid"] for r in refs if r.get("pmid")], ancestors=anc, mesh_leaves=leaves,
         enrollment=p.get("designModule", {}).get("enrollmentInfo", {}).get("count"),
         has_results=bool(st.get("hasResults")),
+        # PICO-bearing fields (P: eligibility; I/C: arm groups + interventions; O: primary+secondary outcomes)
+        eligibility=p.get("eligibilityModule", {}).get("eligibilityCriteria", ""),
+        sex=p.get("eligibilityModule", {}).get("sex"), min_age=p.get("eligibilityModule", {}).get("minimumAge"),
+        max_age=p.get("eligibilityModule", {}).get("maximumAge"),
+        arm_groups=[dict(label=g.get("label"), type=g.get("type"), description=g.get("description"),
+                         interventions=g.get("interventionNames", [])) for g in arms.get("armGroups", []) or []],
+        intervention_types=[i.get("type") for i in arms.get("interventions", []) or []],
+        primary_outcome_detail=[dict(measure=o.get("measure"), time=o.get("timeFrame")) for o in out.get("primaryOutcomes", []) or []],
+        secondary_outcomes=[o.get("measure") for o in out.get("secondaryOutcomes", []) or []],
+        masking=des.get("designInfo", {}).get("maskingInfo", {}).get("masking"),
+        model=des.get("designInfo", {}).get("interventionModel"),
+        completion=status.get("primaryCompletionDateStruct", {}).get("date"),
+        sponsor=p.get("sponsorCollaboratorsModule", {}).get("leadSponsor", {}).get("name"),
     )
 
 
