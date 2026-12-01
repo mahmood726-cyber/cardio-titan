@@ -79,6 +79,23 @@ def test_human_fraction_goal_includes_audit_sample():
     assert all(x["n_records"] >= x["n_included"] for x in rs)
 
 
+def test_auto_include_is_not_a_loophole():
+    """'Include everything' gives recall 1.0 and zero human work. Forbid it:
+    machine auto-includes (sent on to full text) must be mostly real includes."""
+    _, rep = _load()
+    rs = rep["reviews"]
+    ai = sum(x["n_auto_include"] for x in rs)
+    tp = sum(x["n_auto_include_tp"] for x in rs)
+    inc = sum(x["n_included"] for x in rs)
+    tot = sum(x["n_records"] for x in rs)
+    assert ai > 0
+    assert tp / ai >= 0.50, f"auto-include precision {tp/ai:.3f}"
+    assert ai <= 3 * inc, "auto-include volume > 3x true includes"
+    # every record gets exactly one disposition
+    for x in rs:
+        assert x["n_auto_exclude"] + x["n_auto_include"] + x["n_to_human"] == x["n_records"]
+
+
 def test_beats_baselines_and_gold_is_clean():
     _, rep = _load()
     assert rep["baselines"]["tfidf_lr"]["specificity_at_recall99"] < rep["pooled"]["specificity_at_recall99"]

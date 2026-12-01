@@ -5,6 +5,7 @@ Usage: python scripts/01_inventory.py [--limit N]
 import argparse, glob, json, sys, io
 from pathlib import Path
 
+import pandas as pd
 import pyreadr
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -40,7 +41,8 @@ def main():
             df[["Study", "Study.year"]].dropna(subset=["Study"]).drop_duplicates()
             .assign(year=lambda d: d["Study.year"])
         )
-        slist = [{"label": str(r.Study), "year": None if r.year != r.year else int(r.year)} for r in studies.itertuples()]
+        yrs = pd.to_numeric(studies["year"], errors="coerce")
+        slist = [{"label": str(lab), "year": None if y != y else int(y)} for lab, y in zip(studies["Study"], yrs)]
         v = pubmed.cached_search(f'"{doi}"[aid]', cache, cap=20)
         if len(v["ids"]) != 1:
             noresolve.append((rid, f"doi {doi} -> {len(v['ids'])} pmids"))
