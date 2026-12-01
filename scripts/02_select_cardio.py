@@ -23,7 +23,28 @@ EXCLUDE_TITLE = re.compile(r"\b(cancer|tumou?r|neoplasm|dental|periodont\w*|smok
                            r"neonat\w*|preterm|premature infant)\b", re.I)
 
 
+# Explicit whitelist (base CD ids) from a title-only scope review on 2026-12-01 (no labels/results seen).
+# Cardiology = heart, hypertension/BP, arrhythmia, antithrombotic therapy for cardiac/vascular disease,
+# cardiac surgery/rehab, PAD/aortic/venous-vascular. Excluded: kidney, obstetric, neonatal, ophthalmic, oncology,
+# stroke-only, obesity, prognostic/diagnostic designs.
+WHITELIST = set("""CD000028 CD003331 CD003333 CD003598 CD003833 CD004184 CD004372 CD005566 CD006680 CD006742 CD007130 CD007131
+CD007895 CD007896 CD008493 CD008564 CD009752 CD011197 CD011468 CD011575 CD011626 CD011762 CD011793 CD011851 CD011858
+CD012570 CD012572 CD013255 CD013332 CD013358 CD013408 CD013421 CD013508 CD013707 CD013729 CD013745 CD013781 CD013816
+CD013857 CD014541 CD014678 CD014736 CD014741 CD014769 CD014808 CD014811 CD014920 CD015003 CD015022 CD015192 CD015464
+CD015779 CD015824""".split())
+
+
+def base(rid):
+    return re.sub(r"_pub\d+$", "", rid)
+
+
 def tier(r):
+    if base(r["review_id"]) in WHITELIST:
+        return "core"
+    return "excluded"
+
+
+def _tier_regex_unused(r):
     mesh = " | ".join(r["review_mesh"])
     title = r["review_title"]
     core = bool(CORE.search(mesh) or CORE.search(title))

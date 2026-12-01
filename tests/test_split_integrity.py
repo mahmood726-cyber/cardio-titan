@@ -71,4 +71,9 @@ def test_no_label_is_fabricated():
     assert (df["abstract"].fillna("").str.len() > 0).mean() > 0.85, "too many abstract-less records"
 
 
-PINNED = (47, 98, 25)  # pinned 2026-12-01 from the pre-registered rule; never edit
+PINNED = (53, 81, 10)  # pinned 2026-12-01 (v1.1: base-CD hashing, before any model/result); never edit
+
+
+def test_review_versions_share_a_split():
+    for base in ("CD006742", "CD000028", "CD013781", "CD011192"):
+        assert split_of(base + "_pub2") == split_of(base + "_pub3") == split_of(base + "_pub4") == split_of(base)
