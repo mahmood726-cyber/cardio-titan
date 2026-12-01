@@ -23,6 +23,15 @@ Goal and metric definitions: see SPEC.md. Execution is autonomous; stop only for
 9. Registry arm: structured-field classifier for CT.gov/ISRCTN records (design=randomized, cardiology conditions, interventional) + linkage rate to PubMed.
 10. Ship: README without marketing claims, E156-PROTOCOL.md, TruthCert, Sentinel scan, push only after user approves publication (outward-facing).
 
+## Amendment 1 (2026-12-01, user insight): closed-world universe
+Counts measured today: PubMed cardiovascular-MeSH RCTs ~92.8k; CT.gov randomized interventional cardiovascular ~31.6k
+(only ~4.6k with posted results); ISRCTN ~3.8k. Bounded and storable locally (data/raw, gitignored).
+Phase 2'': store the whole universe (scripts/04a ctgov, 04b pubmed, 04c isrctn); link NCT/ISRCTN <-> PMID.
+Consequences: (1) label resolution becomes an OFFLINE match against the universe (no per-label API); (2) negatives = real
+cardiology RCTs from the universe not included in the review (replaces MeSH-topical proxy pools); (3) universe coverage of
+included trials is itself measured and reported as a ceiling; (4) deployment search space = this universe.
+Tests for coverage + linkage are added before use.
+
 ## Honest risk register
 - 1% human at 99% recall needs ~99% specificity at 99% recall; TITAN-SR reports ~90%. Cardio-only + RCT pre-filter + criteria conditioning is the lever. If unreachable, the report states achieved human_fraction.
 - Proxy negatives are noisy -> specificity understated (conservative); recall unaffected.
