@@ -25,3 +25,31 @@ All CardioTitan numbers are from the one pre-registered sealed run (24 cardiolog
 3. Human share is projected, not measured on real search results. The sealed set is 24 reviews / 13 clusters, below the pre-registered bar of 30. The Cohen gold pools were never scored.
 4. Human miss rates come from other review types and reviewers; they are context, not a head-to-head with CardioTitan.
 5. The TITAN-SR figures are from snippets and are unverified.
+
+## Human-time budget: can total human work be under one hour?
+Assumptions: 2% of records are includes (Cochrane-typical 1-3%); a human decision on an AI-passed record takes 20-60 s with the AI score/reason shown;
+human reads every AI-passed record plus a 0.2% audit sample. Specificity/recall are the pooled sealed-run values at each score threshold.
+
+| AI excludes if score < | Recall | Specificity | Human reads | Largest search that fits in 1 h (20 s / 30 s / 60 s per record) |
+|---|---|---|---|---|
+| 25 (pre-registered) | 96.8% | 69.6% | 32% of records | 563 / 375 / 188 records |
+| 40 | 94.0% | 80.9% | 21% | 867 / 578 / 289 |
+| 50 | 88.1% | 87.0% | 15% | 1,221 / 814 / 407 |
+| 70 | 78.2% | 94.5% | 7% | 2,517 / 1,678 / 839 |
+| 90 | 48.8% | 98.1% | 3% | 5,890 / 3,927 / 1,963 |
+
+- A 3,000-record search fits in one hour at 20 s/record only if specificity is >= ~96% at ~97% recall. CardioTitan has 70%.
+- At the pre-registered threshold a 1,000-record search costs ~1.8-2.7 human hours, 5,000 records ~9-13 hours.
+- The "projected human share ~15%" in the sealed report was computed at the corpus's own (mostly small) pool sizes; the table above assumes a uniform 2% include rate and
+  gives ~32%. Real workload lies between, and depends on the review.
+- Raising the threshold cuts human time but loses recall quickly (88% at threshold 50): there is no setting that gives both < 1 hour and high recall for a typical search.
+
+## RAISE (Cochrane / Campbell / JBI / CEE) - what it implies for this tool
+Sources: [joint position statement (v2.1, 2025)](https://pmc.ncbi.nlm.nih.gov/articles/PMC12594113/); [Cochrane Rapid Reviews Methods Group](https://pmc.ncbi.nlm.nih.gov/articles/PMC12644243).
+I could not open RAISE papers 2 and 3 (building/evaluating and selecting/using tools), so item-level checklists below are NOT verified against them.
+- AI must be used with **human oversight** and the researcher stays accountable; any AI use that makes or suggests judgments must be **reported in full**.
+  The Rapid Reviews Methods Group says no step should be *fully automated* by AI. Acceptable validation standards for screening tools are still described as open.
+- Therefore a design with **no human** (pure 99%-AI screening) does not fit current RAISE/Cochrane positions, whatever its accuracy.
+- Where CardioTitan stands: human second review of AI-passed records (oversight: yes); full reporting via the pre-registration and sealed-run report (transparency: yes);
+  validation on held-out reviews (partial: 24 reviews, proxy negatives, no real search pools, no clinician adjudication); a 0.2% audit sample is too small to validate misses.
+- A cited review of AI screening reported incorrect inclusion decisions of 0-29% (median 10%); CardioTitan's measured miss rate (3.2% of includes) is within that range.
