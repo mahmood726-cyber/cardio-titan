@@ -68,3 +68,13 @@ def test_cluster_reviews_groups_overlapping_and_keeps_distinct_apart():
     assert cl["A"] == cl["B"]
     assert cl["C"] != cl["A"]
     assert cl["CD1_pub1"] not in (cl["A"], cl["C"])
+
+
+def test_label_review_reports_match_scores_for_each_positive():
+    recs = [R("1", "Carter", 1970), R("2", "Jones", 1980)]
+    idx = build_index(recs)
+    rev = dict(review_id="CD1_pub1", review_year="2020", review_mesh=["Hypertension"], studies=[dict(label="Carter 1970", year=1970)])
+    out = label_review(rev, idx, recs, cap=10, seed=0)
+    assert set(out["scores"]) == {"1"} and out["scores"]["1"] >= 5.0
+    # exact-year + first author + RCT + MeSH overlap is the strongest possible match for this fixture
+    assert out["scores"]["1"] >= 7.0

@@ -1,0 +1,1 @@
+{"strict": 7.5, "cochrane_reviews": ["CD003331_pub6", "CD005566_pub4", "CD006680_pub4", "CD009752_pub3", "CD011197_pub3", "CD014808_pub2", "CD015824_pub2"], "positives": 97, "strict_positives": 85, "pooled_includes": 434, "pooled_missed": 11, "pooled_recall": 0.9746543778801844, "pooled_ci95": [0.955, 0.986]}

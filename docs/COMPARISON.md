@@ -123,3 +123,7 @@ Specificity on the pooled PMC-verified pools: 98.65%. Conclusions: (1) the best 
 (3) the recall-oriented second reviewer adds ~0.7 point (1 of 137 includes), which is not distinguishable from zero; (4) the remaining real misses are trials whose eligibility rests on context outside the abstract-level criteria
 (acute colchicine studies, secondary analyses of HF trials, an open-label extension).
 The stratification was defined after seeing the misses and is exploratory; the pre-registered primary result is the first table.
+
+### Step 1 follow-up: strict Cochrane label rule (post-hoc, screener-independent; scripts/25)
+Keep a Cochrane (author-year) positive only if its resolver match score >= 7.5 (exact year + first author + RCT type + >= 1 shared MeSH). Dropped 12 of 97 Cochrane positives (11 in CD005566); the rule is conservative and also dropped a few genuine corticosteroid trials.
+Re-scored (existing screener outputs, no new LLM calls): sealed A recall 98.5% (96.2-99.4), fresh A 95.8% (91.7-98.0), fresh B 97.0% (93.2-98.7), fresh A-or-B 97.0%, **pooled 44 reviews, 434 includes, A: 97.5% (95.5-98.6)**, specificity ~98.4-99.2%.

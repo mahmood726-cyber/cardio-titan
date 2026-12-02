@@ -85,7 +85,7 @@ def topical_pool(records, terms, max_year, exclude, cap, seed=0):
 
 def label_review(rev, idx, records, cap=1500, seed=0):
     stat = Counter()
-    positives, uncertain = {}, set()
+    positives, uncertain, scores = {}, set(), {}
     for s in rev["studies"]:
         lab = parse_label(s["label"]) or (parse_label(f'{s["label"]} {s["year"]}') if s.get("year") else None)
         res = choose(lab, candidates_for(lab, idx), rev["review_mesh"]) if lab else dict(pmid=None, status="unparsed", uncertain=[])
@@ -93,14 +93,15 @@ def label_review(rev, idx, records, cap=1500, seed=0):
         uncertain.update(res["uncertain"])
         if res["pmid"]:
             positives[res["pmid"]] = s["label"]
+            scores[res["pmid"]] = res["score"]
     byid = {r["pmid"]: r for r in records}
     pos_recs = [byid[p] for p in positives if p in byid]
     if not positives:
-        return dict(positives=[], uncertain=sorted(uncertain), negatives=[], terms=[], stats=dict(stat))
+        return dict(positives=[], uncertain=sorted(uncertain), negatives=[], terms=[], stats=dict(stat), scores={})
     ry = int(rev["review_year"]) if str(rev["review_year"]).isdigit() else 2026
     terms = topical_terms(pos_recs, rev["review_mesh"])
     pool = topical_pool(records, terms, ry, exclude=set(positives) | uncertain, cap=cap, seed=seed)
-    return dict(positives=list(positives), uncertain=sorted(uncertain - set(positives)), negatives=pool, terms=terms, stats=dict(stat))
+    return dict(positives=list(positives), uncertain=sorted(uncertain - set(positives)), negatives=pool, terms=terms, stats=dict(stat), scores=scores)
 
 
 def label_review_pmids(rev, records, cap=1500, seed=0):
