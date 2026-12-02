@@ -86,12 +86,14 @@ def extract_strict(xml_text):
     return out
 
 
-ELIG_TITLE = re.compile(r"(eligib|inclusion|selection criteria|study selection|criteria for (considering|including)|"
+ELIG_TITLE = re.compile(r"(eligib|inclusion criteria|exclusion criteria|selection criteria|criteria for (considering|including)|"
                         r"types of (studies|participants|interventions))", re.I)
+BAD_ANCESTOR = re.compile(r"(result|discussion|conclusion|finding|abstract)", re.I)
 
 
 def extract_eligibility(xml_text, max_chars=3500):
-    """Text of the review's own eligibility/inclusion-criteria section(s) from PMC JATS (methods only; never Results/Discussion)."""
+    """Text of the review's own eligibility/inclusion-criteria section(s) from PMC JATS. Methods side only:
+    any section with a Results/Discussion/Conclusion ancestor is skipped (it would describe outcomes, not criteria)."""
     if not xml_text or not xml_text.strip():
         return ""
     try:
@@ -101,12 +103,22 @@ def extract_eligibility(xml_text, max_chars=3500):
     body = root.find("body")
     if body is None:
         return ""
+    parent = {c: p for p in body.iter() for c in p}
     parts = []
     for sec in body.iter("sec"):
         t = sec.find("title")
         if t is None or not ELIG_TITLE.search("".join(t.itertext())):
             continue
-        # only the section's own paragraphs (sub-sections are visited separately)
+        anc, bad, node = sec, False, sec
+        while node in parent:
+            node = parent[node]
+            if node.tag == "sec":
+                at = node.find("title")
+                if at is not None and BAD_ANCESTOR.search("".join(at.itertext())):
+                    bad = True
+                    break
+        if bad or BAD_ANCESTOR.search("".join(t.itertext())):
+            continue
         txt = " ".join("".join(p.itertext()).strip() for p in sec.findall("p"))
         if txt.strip():
             parts.append(re.sub(r"\s+", " ", txt))

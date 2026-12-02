@@ -93,3 +93,20 @@ def test_extract_eligibility_empty_when_absent_or_malformed():
     assert extract_eligibility("") == ""
     assert extract_eligibility("<article><body><sec>") == ""
     assert extract_eligibility("<article><body><sec><title>Results</title><p>x</p></sec></body></article>") == ""
+
+
+JATS_ELIG_LEAK = """<article><body>
+<sec><title>Methods</title><sec><title>Eligibility criteria</title><p>Adults with heart failure; RCTs only.</p></sec></sec>
+<sec><title>Results</title>
+ <sec><title>Study selection</title><p>Of 376 documents, 20 documents were deemed suitable for inclusion.</p></sec>
+ <sec><title>Inclusion of studies</title><p>We included 20 trials.</p></sec>
+</sec>
+<sec><title>Discussion</title><sec><title>Eligibility considerations</title><p>Future work.</p></sec></sec>
+</body></article>"""
+
+
+def test_eligibility_never_taken_from_results_or_discussion():
+    from cardiotitan.pmc import extract_eligibility
+    t = extract_eligibility(JATS_ELIG_LEAK)
+    assert "Adults with heart failure" in t
+    assert "376 documents" not in t and "We included 20 trials" not in t and "Future work" not in t

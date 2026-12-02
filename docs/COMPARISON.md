@@ -53,3 +53,14 @@ I could not open RAISE papers 2 and 3 (building/evaluating and selecting/using t
 - Where CardioTitan stands: human second review of AI-passed records (oversight: yes); full reporting via the pre-registration and sealed-run report (transparency: yes);
   validation on held-out reviews (partial: 24 reviews, proxy negatives, no real search pools, no clinician adjudication); a 0.2% audit sample is too small to validate misses.
 - A cited review of AI screening reported incorrect inclusion decisions of 0-29% (median 10%); CardioTitan's measured miss rate (3.2% of includes) is within that range.
+
+## Target implied by the user's search sizes (user, 2026-12-03: cardiology searches run 100-5,000 records, usually ~1,000; total human work < 1 hour)
+Human budget = 3,600 s / (20-30 s per record) = 120-180 records. For a typical 1,000-record search (~20 includes):
+
+| Search size | Records a human may read | Specificity needed at ~97% recall |
+|---|---|---|
+| 100 | all of them | no AI needed within one hour |
+| 1,000 (typical) | 120-180 (12-18%) | **~84-90%** (CardioTitan now: 70%) |
+| 5,000 | 120-180 (2.4-3.6%) | **~97%** |
+
+So the v2 screener's concrete bar for the typical case is specificity >= ~84% (20 s/record) to ~90% (30 s/record) while keeping recall near 97%.
