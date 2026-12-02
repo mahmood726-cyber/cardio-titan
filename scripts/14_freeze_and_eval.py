@@ -48,6 +48,7 @@ def main():
     ap.add_argument("--tag", default="v1")
     ap.add_argument("--target-recall", type=float, default=0.995)
     ap.add_argument("--folds", type=int, default=5)
+    ap.add_argument("--skip-gold", action="store_true", help="gold embeddings unavailable: gold reviews are NOT evaluated (recorded in the report)")
     a = ap.parse_args()
     use_emb = a.features == "lex+emb"
     corpus = pd.read_parquet(ROOT / "data/processed/corpus.parquet")
@@ -58,7 +59,7 @@ def main():
     if use_emb:
         from cardiotitan.embfeat import load_emb
         emb = load_emb()
-        for name, d in (("corpus", corpus), ("gold", gold)):
+        for name, d in (("corpus", corpus),) + (() if a.skip_gold else (("gold", gold),)):
             miss = (~d["pmid"].isin(emb[0])).sum()
             assert miss == 0, f"{miss} {name} records lack embeddings: run scripts/08_embed_medcpt.py"
     fit_df = corpus[corpus["split"].isin(["train", "valid"])].reset_index(drop=True)
@@ -100,19 +101,22 @@ def main():
     rep = review_report(ss, ys, sealed["review_id"].values, t_low, t_high)
     for r in rep:
         r["gold"] = False
-    gX = feats(gold, gtexts, vec, use_emb, emb)
-    gs = model.predict_proba(gX)[:, 1]
-    gy = gold["label"].values.astype(int)
-    grep = review_report(gs, gy, gold["review_id"].values, t_low, t_high)
-    for r in grep:
-        r["gold"] = True
+    if a.skip_gold:
+        grep, gs, gy = [], np.array([]), np.array([], int)
+    else:
+        gX = feats(gold, gtexts, vec, use_emb, emb)
+        gs = model.predict_proba(gX)[:, 1]
+        gy = gold["label"].values.astype(int)
+        grep = review_report(gs, gy, gold["review_id"].values, t_low, t_high)
+        for r in grep:
+            r["gold"] = True
     allrep = rep + grep
     bs = base.predict_proba(vec.transform(doc_text(sealed)))[:, 1]
     report = dict(
         model_sha256=sha, threshold=[t_low, t_high], threshold_fit_on="train+valid_oof", sealed_eval_count_for_this_version=1,
         sources=["pubmed"], reviews=allrep, features=a.features, tag=a.tag,
         pooled=dict(specificity_at_recall99=spec_at_recall(ss, ys, 0.99), n_sealed_records=int(len(ys)), n_sealed_includes=int(ys.sum()),
-                    gold_specificity_at_recall99=spec_at_recall(gs, gy, 0.99)),
+                    gold_specificity_at_recall99=(None if a.skip_gold else spec_at_recall(gs, gy, 0.99)), gold_evaluated=not a.skip_gold),
         baselines=dict(tfidf_lr=dict(specificity_at_recall99=spec_at_recall(bs, ys, 0.99))),
         note="sealed Cochrane/PMC reviews use topical-universe proxy negatives (conservative: unlabeled positives count as human work); "
              "gold = Cohen real search pools, held out of all fitting",
@@ -127,9 +131,9 @@ def main():
         return dict(reviews=len(rs), records=n, includes=inc, recall=round(1 - mis / max(1, inc), 4), human_share=round(hu / max(1, n), 4),
                     auto_exclude_share=round(sum(x["n_auto_exclude"] for x in rs) / max(1, n), 4), auto_include_precision=round(tp / max(1, ai), 3))
     print("SEALED (Cochrane/PMC proxy pools):", json.dumps(agg(rep)))
-    print("GOLD (Cohen real pools, held out):", json.dumps(agg(grep)))
+    print("GOLD (Cohen real pools, held out):", "NOT EVALUATED (--skip-gold)" if a.skip_gold else json.dumps(agg(grep)))
     print("pooled spec@recall99  model:", round(report["pooled"]["specificity_at_recall99"], 4), " tfidf-LR baseline:",
-          round(report["baselines"]["tfidf_lr"]["specificity_at_recall99"], 4), " gold:", round(report["pooled"]["gold_specificity_at_recall99"], 4))
+          round(report["baselines"]["tfidf_lr"]["specificity_at_recall99"], 4), " gold:", report["pooled"]["gold_specificity_at_recall99"])
 
 
 if __name__ == "__main__":
