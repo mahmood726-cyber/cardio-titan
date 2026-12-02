@@ -64,3 +64,25 @@ Human budget = 3,600 s / (20-30 s per record) = 120-180 records. For a typical 1
 | 5,000 | 120-180 (2.4-3.6%) | **~97%** |
 
 So the v2 screener's concrete bar for the typical case is specificity >= ~84% (20 s/record) to ~90% (30 s/record) while keeping recall near 97%.
+
+## Sealed run on realistic search-like pools (pre-registered B; run once; 2026-12-03)
+24 sealed reviews, 2,682 records (267 includes, 2,415 negatives), Claude (Sonnet) screener, prompt v1, AI excludes if score < 25. Pools = broad MeSH-OR + RCT-filter PubMed search (random 150-record sample, verified positives guaranteed present).
+
+| Metric | Result |
+|---|---|
+| Recall (pooled) | **97.75%** (95% CI 95.2-99.0%); 6 of 267 includes missed; macro 98.2%; 20 of 24 reviews >= 95% |
+| Specificity (pooled) | **99.1%** (95% CI 98.6-99.4%) |
+| Human reads per 1,000-record search (2% includes, +0.2% audit) | **~30 records**: 10 min at 20 s, 15 min at 30 s, 30 min at 60 s per record |
+| Per-review spread of human reads per 1,000 | median 30, IQR 22-33, max 63 |
+| One-hour goal (recall >= 97% and <= 60 min at 20 s) | **met** |
+| 99%-recall goal | **not met** (97.75%; the CI upper bound just reaches 99.0%) |
+
+Caveats that matter:
+1. **The pools may be easier than a librarian-built search.** A broad OR of three MeSH terms returns thousands of loosely related records; a random 150-record sample is mostly off-topic, which is easy to exclude.
+   On the earlier tight *topical* pools the same screener excluded only 70% of negatives (recall 96.8%). A real focused search sits somewhere between, so ~30 human reads per 1,000 is optimistic;
+   the 4-review dev run on the same construction gave ~148 reads per 1,000 (49 min at 20 s), driven by one broad Cochrane review (statins for VTE) that excluded only 54% of negatives.
+2. **Criteria-text bug (disclosed):** in 17 of 24 sealed reviews (and 2 of 4 dev reviews) the criteria shown to the screener still contained the review's Results (effect sizes, trial counts), because the
+   builder only stripped *labeled* sections and many PMC abstracts are single-line HTML. It leaks aggregate findings, not which trials were included. Fixed afterwards in `cardiotitan/criteria.py` (0 of 88 reviews now show effect sizes); effect on the result not yet quantified.
+3. Negatives include unlabeled eligible trials (specificity is a lower bound); positives carry some label noise (4 of 6 misses are confirmed real misses in their review's own table, e.g. colchicine and network-meta nodes).
+4. 24 reviews (13 independent clusters), 267 includes: wide uncertainty; sealed set below the pre-registered bar of 30 reviews; the same sealed reviews were already used once (topical-pool run), so this is a second look disclosed as such.
+5. Human time per record (20-60 s) and the 2% include rate are assumptions, not measurements.

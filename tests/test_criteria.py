@@ -23,3 +23,19 @@ def test_build_criteria_appends_eligibility_and_marks_it():
 def test_build_criteria_without_eligibility_equals_abstract_only():
     c = build_criteria(T, "")
     assert "ELIGIBILITY CRITERIA" not in c and "To assess statins" in c
+
+
+def test_html_single_line_pmc_abstract_has_results_stripped():
+    t = dict(title="Exercise for AF", abstract="<h4>Background</h4>AF is common.<h4>Methods</h4>We searched PubMed for RCTs in adults.<h4>Results</h4>Ten RCTs (n=1013) met criteria; RR 0.8.<h4>Conclusions</h4>Exercise helps.")
+    a = abstract_methods(t)
+    assert "We searched PubMed" in a and "AF is common" in a
+    assert "Ten RCTs" not in a and "RR 0.8" not in a and "Exercise helps" not in a
+
+
+def test_unstructured_abstract_drops_effect_size_sentences():
+    t = dict(title="Colchicine for MACE", abstract="We searched PubMed and Embase for randomized trials of colchicine in coronary disease. "
+             "Colchicine significantly reduced MACE, HR 0.79 (95% CI 0.67-0.94, p = 0.006). Subgroup analysis showed benefit (RR 0.75; 95% CI 0.62-0.89). "
+             "Eligible participants were adults with stable coronary disease.")
+    a = abstract_methods(t)
+    assert "We searched PubMed" in a and "Eligible participants were adults" in a
+    assert "HR 0.79" not in a and "RR 0.75" not in a and "95% CI" not in a
