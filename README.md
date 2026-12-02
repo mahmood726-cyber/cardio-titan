@@ -14,8 +14,10 @@ The original target was 99% recall with at most 1-3% of records needing a human.
 
 Read these numbers carefully:
 - Negatives are *topical PubMed pools*, not real search results, and they contain unlabeled eligible trials, so specificity is a **lower bound**.
-- Positives came from tables of open-access meta-analyses and from resolving Cochrane study labels, and contain **label errors** (at least 4 of the 8 "missed" includes look
-  mis-attributed), so recall is also understated. A blinded clinician adjudication sheet (`outputs/adjudication_sheet.csv`) exists to measure how much; it is **unfilled**.
+- Positives came from tables of open-access meta-analyses and from resolving Cochrane study labels. Of the 8 "missed" includes, 4 are confirmed in their review's own
+  characteristics table (real misses, mostly because the abstract's criteria are narrower than what the authors included), 3 belong to reviews with no such table
+  (unverified) and 1 is a Cochrane author-year match. So true recall is between 96.8% and about 98.4%, not certainly higher. A blinded clinician adjudication sheet
+  (`outputs/adjudication_sheet.csv`) exists to measure the rest; it is **unfilled**.
 - Human share for the Claude screener is *projected* from per-review specificity at the real pool size; it was not measured on real search results.
 - Sealed set: 24 reviews / 13 independent clusters / 252-267 includes, below the pre-registered bar of 30 reviews; the real Cohen gold pools were never evaluated.
 - Claude screening needs the review's real eligibility criteria. Criteria guessed from secondary documents lost 19 of 25 includes (exploratory, discarded).
