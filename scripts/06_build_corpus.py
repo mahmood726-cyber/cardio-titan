@@ -25,7 +25,7 @@ def main():
     ap.add_argument("--dev", action="store_true", help="partial-cache DEVELOPMENT run -> data/processed/dev (never evidence)")
     a = ap.parse_args()
     proc = ROOT / "data/processed"
-    cache = pubmed.Cache(ROOT / "data/raw/pubmed_cache.sqlite")
+    cache = pubmed.Cache(ROOT / "data/raw" / pubmed.CACHE_FILE)
     if a.dev:
         recd = {}
         for pm_, js in cache.db.execute("select pmid, js from rec"):
@@ -85,6 +85,10 @@ def main():
     df["prio"] = df["split"].map(PRIO)
     best = df.groupby("pmid")["prio"].min()
     df = df[df["prio"] == df["pmid"].map(best)].drop(columns="prio").drop_duplicates(["review_id", "pmid"])
+    # trial-level guard: sibling publications of one registered trial (same NCT, different PMID) must not span splits
+    for hi, los in (("sealed", ("valid", "train")), ("valid", ("train",))):
+        ncts = set(df.loc[(df.split == hi) & df.nct_id.notna(), "nct_id"])
+        df = df[~((df.split.isin(los)) & df.nct_id.isin(ncts))]
     # a review whose positives were taken by a higher-priority split can no longer be evaluated: drop it
     npos = df[df.label == 1].groupby("review_id").size()
     ok = set(npos[npos >= MIN_POS].index)
