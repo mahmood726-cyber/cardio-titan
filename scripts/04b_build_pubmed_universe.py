@@ -19,7 +19,7 @@ def main():
     ap.add_argument("--from", dest="y0", type=int, default=1946)
     ap.add_argument("--to", dest="y1", type=int, default=2026)
     a = ap.parse_args()
-    cache = pubmed.Cache(ROOT / "data" / "raw" / "pubmed_cache.sqlite")
+    cache = pubmed.Cache(ROOT / "data" / "raw" / pubmed.CACHE_FILE)
     ids, per_year = [], {}
     for y in range(a.y0, a.y1 + 1):
         v = pubmed.cached_search(TERM, cache, mindate=str(y), maxdate=str(y), cap=9999)

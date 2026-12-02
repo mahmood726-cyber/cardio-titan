@@ -13,6 +13,7 @@ from pathlib import Path
 
 import requests
 
+CACHE_FILE = "pubmed_cache_v2.sqlite"  # v2: identifier-parse fix (v1 DOIs/NCTs could come from reference lists)
 EU = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/"
 TOOL = "cardiotitan-research"
 MIN_INTERVAL = 0.36  # <3 req/s without API key
@@ -109,10 +110,11 @@ def parse_articles(xml_text):
         mesh = [_text(d) for d in mc.iter("DescriptorName")]
         ptypes = [_text(p) for p in a.iter("PublicationType")]
         ids = {}
-        for ai in art.iter("ArticleId"):
+        for ai in art.findall("PubmedData/ArticleIdList/ArticleId"):  # article's own ids only (NOT ReferenceList)
             ids[ai.get("IdType")] = _text(ai)
-        nct = sorted({m.group(0) for m in re.finditer(r"NCT\d{8}", ET.tostring(art, encoding="unicode"))})
-        isrctn = sorted({m.group(0) for m in re.finditer(r"ISRCTN\d{8}", ET.tostring(art, encoding="unicode"))})
+        own = ET.tostring(mc, encoding="unicode")  # MedlineCitation only: abstract, databank, secondary ids
+        nct = sorted({m.group(0) for m in re.finditer(r"NCT\d{8}", own)})
+        isrctn = sorted({m.group(0) for m in re.finditer(r"ISRCTN\d{8}", own)})
         recs.append(dict(
             pmid=pmid, title=title, abstract="\n".join(parts), authors=authors, year=year,
             journal=_text(a.find("Journal/Title")), mesh=mesh, ptypes=ptypes,

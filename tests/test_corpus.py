@@ -4,7 +4,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
-from cardiotitan.corpus import build_index, candidates_for, topical_pool, label_review  # noqa: E402
+from cardiotitan.corpus import build_index, candidates_for, topical_pool, label_review, label_review_pmids, cluster_reviews  # noqa: E402
 from cardiotitan.resolve import parse_label  # noqa: E402
 
 
@@ -50,3 +50,21 @@ def test_label_review_shapes_and_fail_closed():
     rev2 = dict(rev, studies=[dict(label="Nobody 1999", year=1999)])
     out2 = label_review(rev2, idx, recs, cap=100, seed=0)
     assert out2["positives"] == [] and out2["negatives"] == []
+
+
+def test_label_review_pmids_requires_universe_membership():
+    recs = [R(str(i), "A", 2005, mesh=("Hypertension", "Antihypertensive Agents")) for i in range(1, 60)]
+    rev = dict(review_id="PMC1", review_year="2015", review_mesh=["Hypertension"], pmids=["1", "2", "3", "4", "5", "6", "999999"])
+    out = label_review_pmids(rev, recs, cap=100, seed=0)
+    assert out["positives"] == ["1", "2", "3", "4", "5", "6"]
+    assert out["stats"]["not_in_universe"] == 1
+    assert not ({"1", "2", "3", "4", "5", "6"} & {r["pmid"] for r in out["negatives"]})
+
+
+def test_cluster_reviews_groups_overlapping_and_keeps_distinct_apart():
+    pos = {"A": {"1", "2", "3", "4", "5"}, "B": {"3", "4", "5", "6", "7"}, "C": {"100", "101", "102", "103", "104"},
+           "CD1_pub1": {"200", "201", "202", "203", "204"}}
+    cl = cluster_reviews(pos)
+    assert cl["A"] == cl["B"]
+    assert cl["C"] != cl["A"]
+    assert cl["CD1_pub1"] not in (cl["A"], cl["C"])

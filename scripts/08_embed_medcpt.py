@@ -32,27 +32,29 @@ def main():
     OUT.mkdir(parents=True, exist_ok=True)
     torch.set_num_threads(max(1, torch.get_num_threads()))
     df = pd.read_parquet(ROOT / "data/processed/corpus.parquet").drop_duplicates("pmid")
-    pm = df["pmid"].tolist()
-    txt = (df["title"].fillna("") + " " + df["abstract"].fillna("")).tolist()
+    done = set()
+    for f in sorted(OUT.glob("shard_*.npz")):
+        done |= set(np.load(f, allow_pickle=False)["pmids"].tolist())
+    todo = df[~df["pmid"].isin(done)]
+    print(f"corpus pmids={len(df)} already embedded={len(done)} todo={len(todo)}", flush=True)
     atok = AutoTokenizer.from_pretrained("ncbi/MedCPT-Article-Encoder")
     amod = AutoModel.from_pretrained("ncbi/MedCPT-Article-Encoder").eval()
-    # queries first (tiny)
     texts = json.loads((ROOT / "data/processed/reviews_text.json").read_text(encoding="utf-8"))
     qtok = AutoTokenizer.from_pretrained("ncbi/MedCPT-Query-Encoder")
     qmod = AutoModel.from_pretrained("ncbi/MedCPT-Query-Encoder").eval()
     rids = sorted(texts)
     qt = enc(qmod, qtok, [texts[r]["title"] for r in rids], 64, 32, "cpu")
     qa = enc(qmod, qtok, [(texts[r]["title"] + ". " + texts[r]["abstract"])[:2000] for r in rids], 256, 8, "cpu")
-    np.save(OUT / "q_title.npy", qt); np.save(OUT / "q_abs.npy", qa); (OUT / "q_ids.json").write_text(json.dumps(rids))
+    np.savez(OUT / "queries.npz", ids=np.array(rids), title=qt, abs=qa)
     t0 = time.time()
+    n_shard = len(list(OUT.glob("shard_*.npz")))
+    pm = todo["pmid"].tolist()
+    txt = (todo["title"].fillna("") + " " + todo["abstract"].fillna("")).tolist()
     for c0 in range(0, len(pm), a.chunk):
-        f = OUT / f"art_{c0:07d}.npy"
-        if f.exists():
-            continue
         e = enc(amod, atok, txt[c0:c0 + a.chunk], a.maxlen, a.bs, "cpu")
-        np.save(f, e.astype(np.float16))
+        np.savez(OUT / f"shard_{n_shard:05d}.npz", pmids=np.array(pm[c0:c0 + a.chunk]), emb=e.astype(np.float16))
+        n_shard += 1
         print(f"{c0 + len(e)}/{len(pm)}  {(time.time() - t0) / 60:.1f} min", flush=True)
-    (OUT / "art_pmids.json").write_text(json.dumps(pm))
     print("DONE")
 
 

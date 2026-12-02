@@ -1,9 +1,9 @@
-"""Assemble data/processed/corpus.parquet from reviews + the stored PubMed universe (offline).
-Split priority sealed > valid > train for any PMID appearing in several splits (leakage guard).
-Usage: python scripts/06_build_corpus.py [--cap 1500]
+"""Assemble data/processed/corpus.parquet from Cochrane (label-resolved) + PMC-mined reviews, offline against the stored
+PubMed universe. Reviews sharing trials are clustered; the pre-registered split hash is applied to the CLUSTER key
+(smallest member id) so a trial never spans splits. Leakage guard: a PMID lives in one split only (sealed>valid>train).
+Usage: python scripts/06_build_corpus.py [--cap 1500] [--dev]
 """
 import argparse, io, json, sys
-from collections import Counter
 from pathlib import Path
 
 import pandas as pd
@@ -12,10 +12,11 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8", errors="replace")
 from cardiotitan import pubmed  # noqa: E402
-from cardiotitan.corpus import build_index, label_review  # noqa: E402
+from cardiotitan.corpus import build_index, label_review, label_review_pmids, cluster_reviews  # noqa: E402
 from cardiotitan.split import split_of  # noqa: E402
 
 PRIO = {"sealed": 0, "valid": 1, "train": 2}
+MIN_POS = 5  # reviews with fewer verified positives cannot support a per-review recall estimate
 
 
 def main():
@@ -23,6 +24,7 @@ def main():
     ap.add_argument("--cap", type=int, default=1500)
     ap.add_argument("--dev", action="store_true", help="partial-cache DEVELOPMENT run -> data/processed/dev (never evidence)")
     a = ap.parse_args()
+    proc = ROOT / "data/processed"
     cache = pubmed.Cache(ROOT / "data/raw/pubmed_cache.sqlite")
     if a.dev:
         recd = {}
@@ -32,47 +34,73 @@ def main():
                 recd[pm_] = r_
         print("DEV partial universe:", len(recd), flush=True)
     else:
-        ids = json.loads((ROOT / "data/processed/pubmed_universe_ids.json").read_text(encoding="utf-8"))
+        ids = json.loads((proc / "pubmed_universe_ids.json").read_text(encoding="utf-8"))
         recd = cache.get_many(ids)
         assert len(recd) >= 0.98 * len(ids), f"universe incomplete: {len(recd)}/{len(ids)}"
+    NOT_PRIMARY = {"Meta-Analysis", "Systematic Review", "Review", "Editorial", "Comment", "Letter", "News", "Published Erratum",
+                   "Retraction of Publication", "Retracted Publication", "Practice Guideline", "Guideline", "Consensus Development Conference",
+                   "Biography", "Interview", "Case Reports", "Congress", "Legal Cases", "Expression of Concern"}
+    n0 = len(recd)
+    recd = {k: v for k, v in recd.items() if not (set(v["ptypes"]) & NOT_PRIMARY)}
+    print(f"universe after dropping secondary/non-trial publication types: {len(recd)} (removed {n0 - len(recd)})", flush=True)
     records = list(recd.values())
+    byid = {r["pmid"]: r for r in records}
     idx = build_index(records)
-    revs = {r["review_id"]: r for r in json.loads((ROOT / "data/processed/reviews_raw.json").read_text(encoding="utf-8"))}
-    keep = json.loads((ROOT / "data/processed/cardio_whitelist.json").read_text(encoding="utf-8"))
-    rows, rstats, texts = [], [], {}
+
+    coch = {r["review_id"]: r for r in json.loads((proc / "reviews_raw.json").read_text(encoding="utf-8"))}
+    keep = json.loads((proc / "cardio_whitelist.json").read_text(encoding="utf-8"))
+    pmc_path = proc / "pmc_reviews.json"
+    pmc = {r["review_id"]: r for r in (json.loads(pmc_path.read_text(encoding="utf-8")) if pmc_path.exists() else [])}
+    print(f"cochrane whitelist={len(keep)} pmc reviews={len(pmc)}", flush=True)
+
+    labeled, texts, rstats = {}, {}, []
     for rid in keep:
-        rev = revs[rid]
+        rev = coch[rid]
         out = label_review(rev, idx, records, cap=a.cap, seed=0)
-        sp = split_of(rid)
+        labeled[rid] = out
         texts[rid] = dict(title=rev["review_title"], abstract=rev["review_abstract"], mesh=rev["review_mesh"])
-        n_st = len(rev["studies"])
-        rstats.append(dict(review_id=rid, split=sp, n_studies=n_st, n_pos=len(out["positives"]), n_neg=len(out["negatives"]),
-                           resolved_frac=len(out["positives"]) / max(1, n_st), terms=out["terms"], **{"st_" + k: v for k, v in out["stats"].items()}))
-        byid = {r["pmid"]: r for r in records}
+        rstats.append(dict(review_id=rid, source="cochrane", n_listed=len(rev["studies"]), n_pos=len(out["positives"]), n_neg=len(out["negatives"])))
+    for rid, rev in pmc.items():
+        out = label_review_pmids(rev, records, cap=a.cap, seed=0)
+        labeled[rid] = out
+        texts[rid] = dict(title=rev["review_title"], abstract=rev["review_abstract"], mesh=rev["review_mesh"])
+        rstats.append(dict(review_id=rid, source="pmc", n_listed=len(rev["pmids"]), n_pos=len(out["positives"]), n_neg=len(out["negatives"])))
+    usable = {rid for rid, o in labeled.items() if len(o["positives"]) >= MIN_POS and o["negatives"]}
+    print(f"usable reviews (>= {MIN_POS} verified positives + a topical pool): {len(usable)}", flush=True)
+    key = cluster_reviews({rid: set(labeled[rid]["positives"]) for rid in usable})
+
+    rows = []
+    for rid in sorted(usable):
+        out = labeled[rid]
+        sk = key[rid]
+        sp = split_of(sk)
         for lab, plist in ((1, out["positives"]), (0, [r["pmid"] for r in out["negatives"]])):
             for p in plist:
                 r = byid[p]
-                rows.append(dict(review_id=rid, split=sp, pmid=p, nct_id=(r["nct"][0] if r["nct"] else None), doi=r["doi"] or None,
-                                 title=r["title"], abstract=r["abstract"], year=r["year"], label=lab,
+                rows.append(dict(review_id=rid, split_key=sk, split=sp, pmid=p, nct_id=(r["nct"][0] if r["nct"] else None),
+                                 doi=r["doi"] or None, title=r["title"], abstract=r["abstract"], year=r["year"], label=lab,
                                  neg_source=None if lab else "topical_universe", ptypes=json.dumps(r["ptypes"]), mesh=json.dumps(r["mesh"])))
     df = pd.DataFrame(rows)
     assert len(df) > 0 and df["label"].sum() > 0, "empty corpus: blocker"
-    # leakage guard: a PMID may live in only one split (sealed > valid > train)
     df["prio"] = df["split"].map(PRIO)
     best = df.groupby("pmid")["prio"].min()
-    df = df[df["prio"] == df["pmid"].map(best)].drop(columns="prio")
-    # within-split duplicates across reviews are fine (different review criteria); within a review dedupe
-    df = df.drop_duplicates(["review_id", "pmid"])
-    out = ROOT / "data/processed" / ("dev" if a.dev else "")
-    out.mkdir(parents=True, exist_ok=True)
-    df.to_parquet(out / "corpus.parquet", index=False)
-    (out / "review_ids.json").write_text(json.dumps(sorted(set(df["review_id"]))), encoding="utf-8")
-    (out / "reviews_text.json").write_text(json.dumps(texts), encoding="utf-8")
+    df = df[df["prio"] == df["pmid"].map(best)].drop(columns="prio").drop_duplicates(["review_id", "pmid"])
+    # a review whose positives were taken by a higher-priority split can no longer be evaluated: drop it
+    npos = df[df.label == 1].groupby("review_id").size()
+    ok = set(npos[npos >= MIN_POS].index)
+    df = df[df["review_id"].isin(ok)]
+    out_dir = proc / ("dev" if a.dev else "")
+    out_dir.mkdir(parents=True, exist_ok=True)
+    df.to_parquet(out_dir / "corpus.parquet", index=False)
+    (out_dir / "review_ids.json").write_text(json.dumps(sorted(set(df["review_id"]))), encoding="utf-8")
+    (out_dir / "reviews_text.json").write_text(json.dumps({k: v for k, v in texts.items() if k in set(df["review_id"])}), encoding="utf-8")
     rs = pd.DataFrame(rstats)
-    rs.to_csv(out / "review_stats.csv", index=False)
-    print(df.groupby("split").agg(reviews=("review_id", "nunique"), rows=("pmid", "size"), pos=("label", "sum")))
-    print("resolve rate (positives / listed studies):", round(rs["n_pos"].sum() / rs["n_studies"].sum(), 3))
-    print("reviews with <3 resolved positives:", int((rs["n_pos"] < 3).sum()), "of", len(rs))
+    rs["in_corpus"] = rs["review_id"].isin(set(df["review_id"]))
+    rs.to_csv(out_dir / "review_stats.csv", index=False)
+    print(df.groupby("split").agg(reviews=("review_id", "nunique"), clusters=("split_key", "nunique"), rows=("pmid", "size"), pos=("label", "sum")))
+    for src in ("cochrane", "pmc"):
+        s = rs[rs.source == src]
+        print(f"{src}: reviews={len(s)} in_corpus={int(s.in_corpus.sum())} verified/listed positives={s.n_pos.sum()}/{s.n_listed.sum()}")
     print("abstract present:", round((df["abstract"].fillna("").str.len() > 0).mean(), 3))
 
 

@@ -46,7 +46,7 @@ def _corpus():
 
 def test_corpus_split_column_matches_rule():
     df = _corpus()
-    bad = df[df["review_id"].map(split_of) != df["split"]]
+    bad = df[df["split_key"].map(split_of) != df["split"]]
     assert len(bad) == 0, f"{len(bad)} rows violate pre-registered split"
 
 
@@ -65,7 +65,7 @@ def test_no_identifier_leak_train_vs_sealed():
 def test_no_label_is_fabricated():
     df = _corpus()
     assert (df["title"].fillna("").str.len() > 10).all(), "records with empty/stub titles"
-    assert not df["title"].str.contains("Topic-related study|synthetic", case=False).any()
+    assert not df["title"].str.match(r"^(Topic-related study \d+|[A-Z][a-z]+ \d{4})$").any(), "stub/placeholder titles"
     assert df["label"].isin([0, 1]).all()
     assert df["pmid"].notna().all() or df["nct_id"].notna().any()
     assert (df["abstract"].fillna("").str.len() > 0).mean() > 0.85, "too many abstract-less records"

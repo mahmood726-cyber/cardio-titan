@@ -101,3 +101,40 @@ def label_review(rev, idx, records, cap=1500, seed=0):
     terms = topical_terms(pos_recs, rev["review_mesh"])
     pool = topical_pool(records, terms, ry, exclude=set(positives) | uncertain, cap=cap, seed=seed)
     return dict(positives=list(positives), uncertain=sorted(uncertain - set(positives)), negatives=pool, terms=terms, stats=dict(stat))
+
+
+def label_review_pmids(rev, records, cap=1500, seed=0):
+    """Reviews whose included trials are given directly as PMIDs (PMC-mined). Positives must exist in the universe."""
+    byid = {r["pmid"]: r for r in records}
+    positives = [p for p in dict.fromkeys(rev["pmids"]) if p in byid]
+    stat = dict(listed=len(rev["pmids"]), resolved=len(positives), not_in_universe=len(rev["pmids"]) - len(positives))
+    if not positives:
+        return dict(positives=[], uncertain=[], negatives=[], terms=[], stats=stat)
+    ry = int(rev["review_year"]) if str(rev["review_year"]).isdigit() else 2026
+    terms = topical_terms([byid[p] for p in positives], rev["review_mesh"])
+    pool = topical_pool(records, terms, ry, exclude=set(positives), cap=cap, seed=seed)
+    return dict(positives=positives, uncertain=[], negatives=pool, terms=terms, stats=stat)
+
+
+def cluster_reviews(positives_by_review, min_shared=3, frac=0.3):
+    """Union reviews sharing >= max(min_shared, frac*min(size)) positives; returns {review_id: cluster_key}.
+    The cluster key (smallest member id) is what the pre-registered split hash is applied to."""
+    ids = sorted(positives_by_review)
+    parent = {i: i for i in ids}
+
+    def find(x):
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]
+            x = parent[x]
+        return x
+
+    for a in range(len(ids)):
+        for b in range(a + 1, len(ids)):
+            A, B = positives_by_review[ids[a]], positives_by_review[ids[b]]
+            sh = len(A & B)
+            if sh >= max(min_shared, frac * min(len(A), len(B))):
+                parent[find(ids[b])] = find(ids[a])
+    groups = defaultdict(list)
+    for i in ids:
+        groups[find(i)].append(i)
+    return {i: min(groups[find(i)]) for i in ids}
