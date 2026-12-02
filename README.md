@@ -3,6 +3,11 @@
 A research prototype for title/abstract screening of **cardiology interventional RCTs**, searching only PubMed/MEDLINE and
 ClinicalTrials.gov (ISRCTN is a minor third source and is not yet implemented). It is **not** a validated replacement for human screening.
 
+## Read this first: real searches are harder than the sample pools (2026-12-03)
+Earlier numbers in this README ("~30-42 human reads per 1,000 records") came from broad MeSH-OR sample pools. On the authors' **real PubMed searches** (7 reviews, 1,004 sampled records, 83 includes) the screener's recall was
+**98.8% (95% CI 93.5-99.8%)** but specificity was only **84.4%**, so a human must read ~17% of records: about **58 min at 20 s per record for a 1,000-record search**, and 2-3 hours for searches of several thousand records. The
+one-hour budget is met for only 3 of the 7 real searches. 99% recall is not demonstrated (pooled 98.1%, CI 96.9-98.9%). Details: `docs/COMPARISON.md`.
+
 ## Status (honest summary, 2026-12-03)
 The original target was 99% recall with at most 1-3% of records needing a human. **That target was not reached.**
 

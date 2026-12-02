@@ -141,3 +141,21 @@ Re-scored (existing screener outputs, no new LLM calls): sealed A recall 98.5% (
 
 **Pooled with every earlier strict-verified run** (sealed realistic + fresh A + this run; 754 includes, 14 missed): recall **98.1% (95% CI 96.9-98.9%)**. The lower bound is below 99%, so **99% recall is still not supported**, although one run (this one) reached it.
 The spread across runs (95.8% to 99.1%) is wider than the within-run intervals suggest, i.e. performance depends on the review mix. Pools remain broad-search samples, which are probably easier than a librarian-built search (see caveat 1 above).
+
+## Validation on the authors' REAL PubMed searches (pre-registration E; run once; 2026-12-03) - SUPERSEDES the broad-pool workload estimates above
+7 PMC meta-analyses whose full text prints an extractable PubMed strategy; real result sets of 256 to 8,369 records (search recall of the review's table-verified trials 0.77-1.00). Reviewer A, exclude if score < 25; random sample of 100-200 records per real result set.
+
+| Measure | Result |
+|---|---|
+| Recall on retrieved includes | **98.8%** (95% CI 93.5-99.8%); 1 of 83 missed (an EEG-oscillation anesthesia paper in a cardiac-surgery delirium review) |
+| Specificity on real-search negatives | **84.4%** (CI 81.9-86.6%), per review 66.9% to 94.7% |
+| Projected human work at each review's ACTUAL search size, 20 s per record | 10, 33, 57, 70, 131, 154, 180 min (median **70 min**); **3 of 7 searches fit one hour** (2 of 7 at 30 s) |
+
+Corrections this implies:
+- The earlier "~30-42 human reads per 1,000 records (12-15 min)" came from broad MeSH-OR sample pools, which are far easier than real searches (specificity ~98-99% there vs ~84% here). **For real searches the realistic figure is ~175 reads per 1,000
+  records at the pre-registered threshold (~58 min at 20 s, ~88 min at 30 s)**, with large variation by review (67-95% specificity).
+- The one-hour budget is therefore met only for smaller or easier searches (about <=800-1,000 records at 20 s per record), not generally; searches of several thousand records need roughly 2-3 hours at the current operating point.
+- Exploratory (same 83 includes, descriptive only, not a tuned choice): threshold < 15 / 25 / 35 / 50 / 65 / 80 gives recall 100 / 98.8 / 97.6 / 94.0 / 89.2 / 85.5 % and specificity 78.2 / 84.4 / 90.0 / 94.8 / 97.2 / 98.7 %,
+  i.e. ~236 / 175 / 119 / 72 / 47 / 32 human reads per 1,000 records. Every reduction in human time costs recall; there is no setting that meets both 99% recall and one hour on a 1,000-record real search.
+- Compared with TITAN-SR's reported ~90% specificity at 99% recall (unverified, different pools), CardioTitan on real searches sits at ~84% specificity at ~98.8% recall (wide CI): same class, not better.
+Caveats: 7 reviews; some of their trials were screened in earlier runs (negatives differ); unlabeled eligible trials count as negatives; time per record is an assumption; 1 miss in 83 gives a wide recall interval.
