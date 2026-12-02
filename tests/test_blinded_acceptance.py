@@ -44,12 +44,16 @@ def test_report_is_for_the_frozen_model_and_sealed_once():
 
 
 def test_sealed_reviews_are_exactly_the_preregistered_ones():
+    """Amendment 2026-12-02: reviews sharing trials are clustered and the pre-registered hash is applied to the cluster key
+    (`split_key` in the corpus), so the check uses split_key, not the raw review id."""
+    import pandas as pd
     _, rep = _load()
-    ids = [x["review_id"] for x in rep["reviews"]]
-    assert ids and all(split_of(i) == "sealed" for i in ids)
+    corpus = pd.read_parquet(ROOT / "data" / "processed" / "corpus.parquet")
+    key = dict(zip(corpus["review_id"], corpus["split_key"]))
+    ids = [x["review_id"] for x in rep["reviews"] if not x.get("gold")]
+    assert ids and all(split_of(key[i]) == "sealed" for i in ids)
     assert len(set(ids)) == len(ids)
-    corpus_ids = json.loads((ROOT / "data" / "processed" / "review_ids.json").read_text())
-    expected = sorted(i for i in corpus_ids if split_of(i) == "sealed")
+    expected = sorted(i for i, k in key.items() if split_of(k) == "sealed")
     assert sorted(ids) == expected, "report omits/adds sealed reviews (cherry-picking guard)"
 
 

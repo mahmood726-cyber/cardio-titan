@@ -1,0 +1,13 @@
+{
+ "model_sha256": "fb5b1947a6c32aa830f448a431e528f1005f7770dae68d212373e6564550c384",
+ "threshold": [
+  0.00023884962112573788,
+  Infinity
+ ],
+ "features": "lex+emb",
+ "tag": "v1_lexemb",
+ "target_recall": 0.995,
+ "threshold_fit_on": "train+valid_oof",
+ "fit_reviews": 64,
+ "frozen_at": "2026-12-02T04:28:55"
+}

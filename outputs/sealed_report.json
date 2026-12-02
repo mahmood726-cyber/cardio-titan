@@ -1,0 +1,317 @@
+{
+ "model_sha256": "fb5b1947a6c32aa830f448a431e528f1005f7770dae68d212373e6564550c384",
+ "threshold": [
+  0.00023884962112573788,
+  Infinity
+ ],
+ "threshold_fit_on": "train+valid_oof",
+ "sealed_eval_count_for_this_version": 1,
+ "sources": [
+  "pubmed"
+ ],
+ "reviews": [
+  {
+   "review_id": "CD003331_pub6",
+   "n_records": 334,
+   "n_included": 33,
+   "n_missed": 0,
+   "n_auto_exclude": 0,
+   "n_auto_include": 0,
+   "n_auto_include_tp": 0,
+   "n_to_human": 334,
+   "n_audit_sample": 1,
+   "gold": false
+  },
+  {
+   "review_id": "CD009752_pub3",
+   "n_records": 11,
+   "n_included": 5,
+   "n_missed": 0,
+   "n_auto_exclude": 0,
+   "n_auto_include": 0,
+   "n_auto_include_tp": 0,
+   "n_to_human": 11,
+   "n_audit_sample": 1,
+   "gold": false
+  },
+  {
+   "review_id": "CD011197_pub3",
+   "n_records": 22,
+   "n_included": 9,
+   "n_missed": 0,
+   "n_auto_exclude": 0,
+   "n_auto_include": 0,
+   "n_auto_include_tp": 0,
+   "n_to_human": 22,
+   "n_audit_sample": 1,
+   "gold": false
+  },
+  {
+   "review_id": "CD014808_pub2",
+   "n_records": 11,
+   "n_included": 8,
+   "n_missed": 0,
+   "n_auto_exclude": 0,
+   "n_auto_include": 0,
+   "n_auto_include_tp": 0,
+   "n_to_human": 11,
+   "n_audit_sample": 1,
+   "gold": false
+  },
+  {
+   "review_id": "PMC12550003",
+   "n_records": 14,
+   "n_included": 6,
+   "n_missed": 0,
+   "n_auto_exclude": 0,
+   "n_auto_include": 0,
+   "n_auto_include_tp": 0,
+   "n_to_human": 14,
+   "n_audit_sample": 1,
+   "gold": false
+  },
+  {
+   "review_id": "PMC12604377",
+   "n_records": 33,
+   "n_included": 20,
+   "n_missed": 0,
+   "n_auto_exclude": 0,
+   "n_auto_include": 0,
+   "n_auto_include_tp": 0,
+   "n_to_human": 33,
+   "n_audit_sample": 1,
+   "gold": false
+  },
+  {
+   "review_id": "PMC12604903",
+   "n_records": 26,
+   "n_included": 11,
+   "n_missed": 0,
+   "n_auto_exclude": 0,
+   "n_auto_include": 0,
+   "n_auto_include_tp": 0,
+   "n_to_human": 26,
+   "n_audit_sample": 1,
+   "gold": false
+  },
+  {
+   "review_id": "PMC12663531",
+   "n_records": 20,
+   "n_included": 10,
+   "n_missed": 0,
+   "n_auto_exclude": 0,
+   "n_auto_include": 0,
+   "n_auto_include_tp": 0,
+   "n_to_human": 20,
+   "n_audit_sample": 1,
+   "gold": false
+  },
+  {
+   "review_id": "PMC12751766",
+   "n_records": 26,
+   "n_included": 12,
+   "n_missed": 0,
+   "n_auto_exclude": 0,
+   "n_auto_include": 0,
+   "n_auto_include_tp": 0,
+   "n_to_human": 26,
+   "n_audit_sample": 1,
+   "gold": false
+  },
+  {
+   "review_id": "PMC12849425",
+   "n_records": 1215,
+   "n_included": 9,
+   "n_missed": 0,
+   "n_auto_exclude": 0,
+   "n_auto_include": 0,
+   "n_auto_include_tp": 0,
+   "n_to_human": 1215,
+   "n_audit_sample": 1,
+   "gold": false
+  },
+  {
+   "review_id": "PMC13033078",
+   "n_records": 16,
+   "n_included": 5,
+   "n_missed": 0,
+   "n_auto_exclude": 0,
+   "n_auto_include": 0,
+   "n_auto_include_tp": 0,
+   "n_to_human": 16,
+   "n_audit_sample": 1,
+   "gold": false
+  },
+  {
+   "review_id": "PMC13056668",
+   "n_records": 10,
+   "n_included": 7,
+   "n_missed": 0,
+   "n_auto_exclude": 0,
+   "n_auto_include": 0,
+   "n_auto_include_tp": 0,
+   "n_to_human": 10,
+   "n_audit_sample": 1,
+   "gold": false
+  },
+  {
+   "review_id": "PMC13134098",
+   "n_records": 1260,
+   "n_included": 10,
+   "n_missed": 0,
+   "n_auto_exclude": 1,
+   "n_auto_include": 0,
+   "n_auto_include_tp": 0,
+   "n_to_human": 1259,
+   "n_audit_sample": 1,
+   "gold": false
+  },
+  {
+   "review_id": "PMC13209865",
+   "n_records": 1509,
+   "n_included": 9,
+   "n_missed": 0,
+   "n_auto_exclude": 0,
+   "n_auto_include": 0,
+   "n_auto_include_tp": 0,
+   "n_to_human": 1509,
+   "n_audit_sample": 1,
+   "gold": false
+  },
+  {
+   "review_id": "PMC13276276",
+   "n_records": 296,
+   "n_included": 6,
+   "n_missed": 0,
+   "n_auto_exclude": 0,
+   "n_auto_include": 0,
+   "n_auto_include_tp": 0,
+   "n_to_human": 296,
+   "n_audit_sample": 1,
+   "gold": false
+  },
+  {
+   "review_id": "PMC13374707",
+   "n_records": 1260,
+   "n_included": 14,
+   "n_missed": 0,
+   "n_auto_exclude": 1,
+   "n_auto_include": 0,
+   "n_auto_include_tp": 0,
+   "n_to_human": 1259,
+   "n_audit_sample": 1,
+   "gold": false
+  },
+  {
+   "review_id": "PMC13418259",
+   "n_records": 1260,
+   "n_included": 9,
+   "n_missed": 0,
+   "n_auto_exclude": 0,
+   "n_auto_include": 0,
+   "n_auto_include_tp": 0,
+   "n_to_human": 1260,
+   "n_audit_sample": 1,
+   "gold": false
+  },
+  {
+   "review_id": "PMC13487462",
+   "n_records": 918,
+   "n_included": 5,
+   "n_missed": 0,
+   "n_auto_exclude": 0,
+   "n_auto_include": 0,
+   "n_auto_include_tp": 0,
+   "n_to_human": 918,
+   "n_audit_sample": 1,
+   "gold": false
+  },
+  {
+   "review_id": "PMC13511761",
+   "n_records": 195,
+   "n_included": 22,
+   "n_missed": 0,
+   "n_auto_exclude": 0,
+   "n_auto_include": 0,
+   "n_auto_include_tp": 0,
+   "n_to_human": 195,
+   "n_audit_sample": 1,
+   "gold": false
+  },
+  {
+   "review_id": "PMC13570228",
+   "n_records": 23,
+   "n_included": 8,
+   "n_missed": 0,
+   "n_auto_exclude": 0,
+   "n_auto_include": 0,
+   "n_auto_include_tp": 0,
+   "n_to_human": 23,
+   "n_audit_sample": 1,
+   "gold": false
+  },
+  {
+   "review_id": "PMC13574621",
+   "n_records": 192,
+   "n_included": 17,
+   "n_missed": 0,
+   "n_auto_exclude": 0,
+   "n_auto_include": 0,
+   "n_auto_include_tp": 0,
+   "n_to_human": 192,
+   "n_audit_sample": 1,
+   "gold": false
+  },
+  {
+   "review_id": "PMC13718292",
+   "n_records": 15,
+   "n_included": 5,
+   "n_missed": 0,
+   "n_auto_exclude": 0,
+   "n_auto_include": 0,
+   "n_auto_include_tp": 0,
+   "n_to_human": 15,
+   "n_audit_sample": 1,
+   "gold": false
+  },
+  {
+   "review_id": "PMC13760232",
+   "n_records": 1262,
+   "n_included": 14,
+   "n_missed": 0,
+   "n_auto_exclude": 0,
+   "n_auto_include": 0,
+   "n_auto_include_tp": 0,
+   "n_to_human": 1262,
+   "n_audit_sample": 1,
+   "gold": false
+  },
+  {
+   "review_id": "PMC13762694",
+   "n_records": 14,
+   "n_included": 13,
+   "n_missed": 0,
+   "n_auto_exclude": 0,
+   "n_auto_include": 0,
+   "n_auto_include_tp": 0,
+   "n_to_human": 14,
+   "n_audit_sample": 1,
+   "gold": false
+  }
+ ],
+ "features": "lex+emb",
+ "tag": "v1_lexemb",
+ "pooled": {
+  "specificity_at_recall99": 0.1489405684754522,
+  "n_sealed_records": 9942,
+  "n_sealed_includes": 267,
+  "gold_specificity_at_recall99": null,
+  "gold_evaluated": false
+ },
+ "baselines": {
+  "tfidf_lr": {
+   "specificity_at_recall99": 0.1241343669250646
+  }
+ },
+ "note": "sealed Cochrane/PMC reviews use topical-universe proxy negatives (conservative: unlabeled positives count as human work); gold = Cohen real search pools, held out of all fitting"
+}
