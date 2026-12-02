@@ -86,3 +86,12 @@ Caveats that matter:
 3. Negatives include unlabeled eligible trials (specificity is a lower bound); positives carry some label noise (4 of 6 misses are confirmed real misses in their review's own table, e.g. colchicine and network-meta nodes).
 4. 24 reviews (13 independent clusters), 267 includes: wide uncertainty; sealed set below the pre-registered bar of 30 reviews; the same sealed reviews were already used once (topical-pool run), so this is a second look disclosed as such.
 5. Human time per record (20-60 s) and the 2% include rate are assumptions, not measurements.
+
+### Integrity checks on the sealed realistic run (post-hoc, 2026-12-03)
+1. **Bulk labelling.** In 36 of 77 batches >=60% of records share one identical score and reason (e.g. score 1, "not af exercise rehabilitation"): 1,097 of 2,682 records (41%), consistent with agents assigning one label to obviously
+   off-topic records instead of writing 40 separate judgments. Agents reported reading every abstract, which I cannot verify. Where this matters: it sits almost entirely on negatives (1,096 of 1,097); only 1 of 267 includes is
+   bulk-labelled (a missed one), and all 261 caught includes carry specific per-record reasons. Specificity on only the 1,319 individually-judged negatives is **98.3%** (22 passed to a human), which gives **~38 human reads per 1,000**
+   (about 13 min at 20 s per record), not 30. Use 38.
+2. **Criteria leakage (Results text in the criteria of 17/24 sealed reviews)** had no material effect: on the 5 reviews of a fixed-rule sensitivity sample whose agent did not default scores (572 records, 43 includes),
+   leaky vs clean criteria gave identical recall (97.7%, 1/43 missed both) and specificity 99.4% vs 99.2%. Three of the 8 sampled reviews were unusable because their agent filled unscored records with a default score of 2.
+3. **Process lesson:** parallel screening agents sometimes defaulted or bulk-labelled records. Future runs should require a distinct, non-empty reason per record and reject outputs where >60% of a batch shares one (score, reason).

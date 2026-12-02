@@ -25,6 +25,12 @@ Read these numbers carefully:
 See `docs/COMPARISON.md` for how this compares with TITAN-SR, single/dual human screening and published LLM screeners.
 Intended workflow if used: AI first pass excludes (score < 25), a human second reviewer screens only the AI-passed records.
 
+## Latest result (2026-12-03): realistic search-like pools, pre-registered, sealed, run once
+Claude (Sonnet) first-pass screener, AI excludes if score < 25; 24 sealed reviews, 2,682 records, 267 includes: **recall 97.75% (95% CI 95.2-99.0%)**, specificity 99.1% (98.3% on individually-judged negatives),
+about **30-38 human reads per 1,000-record search (~10-15 min at 20 s/record)**. The pre-registered one-hour goal is met; the 99%-recall goal is **not**.
+Important limits: the pools may be easier than a librarian-built search (on tight topical pools specificity was ~70%, i.e. ~300 reads per 1,000); some agents bulk-labelled obviously off-topic records;
+24 reviews / ~13 independent clusters; human time per record is an assumption. Details and caveats: `docs/COMPARISON.md`.
+
 ## What is reusable
 - `data/processed/universe.parquet` (built by `scripts/13`): 121,300 rows = 24,898 CT.gov interventional cardiology RCTs with structured PICO
   (population complete; outcomes 98.8%; comparator typed for 82.9%, the rest flagged missing) + 96,402 PubMed-only RCT records with PICO left null.

@@ -17,9 +17,12 @@ def main():
     ap.add_argument("--out", required=True)
     ap.add_argument("--batch", type=int, default=40)
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--only", nargs="*", default=None, help="restrict to these review ids")
     a = ap.parse_args()
     out = Path(a.out); out.mkdir(parents=True, exist_ok=True)
     P = pd.read_parquet(ROOT / "data/processed" / a.pools)
+    if a.only:
+        P = P[P.review_id.isin(a.only)]
     T = json.loads((ROOT / "data/processed/reviews_text.json").read_text(encoding="utf-8"))
     k, keyrows = 0, []
     for ri, (rid, g) in enumerate(P.groupby("review_id"), 1):
