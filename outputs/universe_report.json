@@ -1,0 +1,22 @@
+{
+ "rows": 121300,
+ "registry_rows": 24898,
+ "pubmed_only_rows": 96402,
+ "link": {
+  "registry_total": 24898,
+  "registry_with_pubmed": 12231,
+  "pubmed_total": 112408
+ },
+ "registry_link_rate": 0.491,
+ "interventional_cardiology_subset": 8063,
+ "pico_missing_counts": {
+  "C": 4247,
+  "O": 296,
+  "P_eligibility": 3
+ },
+ "pico_missing_pct": {
+  "C": 17.1,
+  "O": 1.2,
+  "P_eligibility": 0.0
+ }
+}
