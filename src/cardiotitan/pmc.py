@@ -48,3 +48,66 @@ def extract_included(xml_text):
     elif sec:
         out.update(pmids=sec, basis="section")
     return out
+
+
+CHAR_TABLE = re.compile(r"(characteristic|included (studies|trials)|summary of (the )?(included )?(studies|trials)|"
+                        r"baseline|study and patient|trial and patient|studies? (included|details))", re.I)
+NOT_CHAR = re.compile(r"(exclud|risk of bias|quality|certainty|grade|sensitivity|subgroup|heterogeneity)", re.I)
+
+
+def extract_strict(xml_text):
+    """Stricter included-trial extraction: ONLY references cited in tables whose label/caption says 'characteristics of included
+    studies' (or equivalent). Cleaner positives than extract_included (which accepts any table); may return nothing."""
+    out = dict(pmids=[], basis="none", n_refs=0)
+    if not xml_text or not xml_text.strip():
+        return out
+    try:
+        root = ET.fromstring(xml_text)
+    except ET.ParseError:
+        return out
+    rid2pmid = {}
+    for ref in root.iter("ref"):
+        for pid in ref.iter("pub-id"):
+            if pid.get("pub-id-type") == "pmid" and (pid.text or "").strip().isdigit():
+                rid2pmid[ref.get("id")] = pid.text.strip()
+    out["n_refs"] = len(rid2pmid)
+    body = root.find("body")
+    if body is None:
+        return out
+    ids = set()
+    for tw in body.iter("table-wrap"):
+        cap = tw.find("caption")
+        head = (tw.findtext("label") or "") + " " + ("".join(cap.itertext()) if cap is not None else "")
+        if CHAR_TABLE.search(head) and not NOT_CHAR.search(head):
+            ids |= _xrefs(tw)
+    pm = sorted({rid2pmid[r] for r in ids if r in rid2pmid})
+    if pm:
+        out.update(pmids=pm, basis="characteristics_table")
+    return out
+
+
+ELIG_TITLE = re.compile(r"(eligib|inclusion|selection criteria|study selection|criteria for (considering|including)|"
+                        r"types of (studies|participants|interventions))", re.I)
+
+
+def extract_eligibility(xml_text, max_chars=3500):
+    """Text of the review's own eligibility/inclusion-criteria section(s) from PMC JATS (methods only; never Results/Discussion)."""
+    if not xml_text or not xml_text.strip():
+        return ""
+    try:
+        root = ET.fromstring(xml_text)
+    except ET.ParseError:
+        return ""
+    body = root.find("body")
+    if body is None:
+        return ""
+    parts = []
+    for sec in body.iter("sec"):
+        t = sec.find("title")
+        if t is None or not ELIG_TITLE.search("".join(t.itertext())):
+            continue
+        # only the section's own paragraphs (sub-sections are visited separately)
+        txt = " ".join("".join(p.itertext()).strip() for p in sec.findall("p"))
+        if txt.strip():
+            parts.append(re.sub(r"\s+", " ", txt))
+    return " ".join(parts)[:max_chars]

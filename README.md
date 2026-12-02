@@ -20,6 +20,9 @@ Read these numbers carefully:
 - Sealed set: 24 reviews / 13 independent clusters / 252-267 includes, below the pre-registered bar of 30 reviews; the real Cohen gold pools were never evaluated.
 - Claude screening needs the review's real eligibility criteria. Criteria guessed from secondary documents lost 19 of 25 includes (exploratory, discarded).
 
+See `docs/COMPARISON.md` for how this compares with TITAN-SR, single/dual human screening and published LLM screeners.
+Intended workflow if used: AI first pass excludes (score < 25), a human second reviewer screens only the AI-passed records.
+
 ## What is reusable
 - `data/processed/universe.parquet` (built by `scripts/13`): 121,300 rows = 24,898 CT.gov interventional cardiology RCTs with structured PICO
   (population complete; outcomes 98.8%; comparator typed for 82.9%, the rest flagged missing) + 96,402 PubMed-only RCT records with PICO left null.
