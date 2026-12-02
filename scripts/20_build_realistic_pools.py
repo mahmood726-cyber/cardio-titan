@@ -11,6 +11,8 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8", errors="replace")
 from cardiotitan import pubmed  # noqa: E402
+from collections import Counter  # noqa: E402
+from cardiotitan.corpus import PUB_NOISE  # noqa: E402
 from cardiotitan.realistic import build_query  # noqa: E402
 
 NOT_PRIMARY = {"Meta-Analysis", "Systematic Review", "Review", "Editorial", "Comment", "Letter", "News", "Published Erratum",
@@ -45,7 +47,11 @@ def main():
         pos = d[(d.review_id == rid) & (d.label == 1)]
         pos_ids = list(pos.pmid)
         ry = int(max(int(y) for y in pos.year if str(y).isdigit()) if len(pos) else 2026)
-        q = build_query(t["mesh"], ry)
+        mesh = list(t["mesh"])
+        if len([m for m in mesh if m.lower() not in PUB_NOISE]) < 2:   # no/poor MeSH on the review record: borrow the topic from its trials
+            cnt = Counter(m for j in pos.mesh for m in json.loads(j) if m.lower() not in PUB_NOISE)
+            mesh += [m for m, _ in cnt.most_common(6) if m not in mesh]
+        q = build_query(mesh, ry)
         if q is None:
             print(f"{rid}: no topical MeSH -> skipped"); continue
         v = pubmed.cached_search(q, cache, maxdate=str(ry + 1), cap=9999)
