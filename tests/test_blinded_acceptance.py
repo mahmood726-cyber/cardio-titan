@@ -38,7 +38,9 @@ def test_report_is_for_the_frozen_model_and_sealed_once():
     assert rep["model_sha256"] == fz["model_sha256"]
     assert rep["threshold"] == fz["threshold"]
     assert rep["sealed_eval_count_for_this_version"] == 1
-    assert rep["threshold_fit_on"] == "valid"
+    # Amendment 2026-12-02: only 4 validation reviews (26 positives) exist, too few to fit a 99%-recall threshold, so thresholds are
+    # fit on cross-fitted out-of-fold scores of ALL non-sealed reviews. Sealed reviews are never used for fitting.
+    assert rep["threshold_fit_on"] in ("valid", "train+valid_oof")
 
 
 def test_sealed_reviews_are_exactly_the_preregistered_ones():

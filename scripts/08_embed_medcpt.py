@@ -28,10 +28,11 @@ def main():
     ap.add_argument("--maxlen", type=int, default=256)
     ap.add_argument("--bs", type=int, default=32)
     ap.add_argument("--chunk", type=int, default=2000)
+    ap.add_argument("--corpus", default="corpus.parquet", help="parquet under data/processed to embed (e.g. gold_cohen.parquet)")
     a = ap.parse_args()
     OUT.mkdir(parents=True, exist_ok=True)
     torch.set_num_threads(max(1, torch.get_num_threads()))
-    df = pd.read_parquet(ROOT / "data/processed/corpus.parquet").drop_duplicates("pmid")
+    df = pd.read_parquet(ROOT / "data/processed" / a.corpus).drop_duplicates("pmid")
     done = set()
     for f in sorted(OUT.glob("shard_*.npz")):
         done |= set(np.load(f, allow_pickle=False)["pmids"].tolist())
@@ -40,6 +41,9 @@ def main():
     atok = AutoTokenizer.from_pretrained("ncbi/MedCPT-Article-Encoder")
     amod = AutoModel.from_pretrained("ncbi/MedCPT-Article-Encoder").eval()
     texts = json.loads((ROOT / "data/processed/reviews_text.json").read_text(encoding="utf-8"))
+    gp = ROOT / "data/processed/gold_text.json"
+    if gp.exists():
+        texts.update(json.loads(gp.read_text(encoding="utf-8")))
     qtok = AutoTokenizer.from_pretrained("ncbi/MedCPT-Query-Encoder")
     qmod = AutoModel.from_pretrained("ncbi/MedCPT-Query-Encoder").eval()
     rids = sorted(texts)
