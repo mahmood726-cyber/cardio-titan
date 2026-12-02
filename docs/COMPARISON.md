@@ -159,3 +159,21 @@ Corrections this implies:
   i.e. ~236 / 175 / 119 / 72 / 47 / 32 human reads per 1,000 records. Every reduction in human time costs recall; there is no setting that meets both 99% recall and one hour on a 1,000-record real search.
 - Compared with TITAN-SR's reported ~90% specificity at 99% recall (unverified, different pools), CardioTitan on real searches sits at ~84% specificity at ~98.8% recall (wide CI): same class, not better.
 Caveats: 7 reviews; some of their trials were screened in earlier runs (negatives differ); unlabeled eligible trials count as negatives; time per record is an assumption; 1 miss in 83 gives a wide recall interval.
+
+## Two-hour human budget (user, 2026-12-03: "two hours is still fine") - budgeted screening policy
+The screener scores every record of a search, so the number of records passing any threshold is known without labels. **Budgeted screening**: pick the LOWEST threshold (= highest recall) whose pass count fits the reading budget
+(`cardiotitan.operating.choose_budget_threshold`; budget = minutes x 60 / seconds-per-record). Recall by threshold, PMC table-verified positives pooled over all realistic runs (752 includes; thresholds read off the pooled curve AFTER seeing it, so optimistic):
+
+| Exclude if score < | Recall, all runs | Real-search recall (83 includes) | Median human min on the 7 real searches @20 s | Real searches fitting 2 h @20 s / @30 s |
+|---|---|---|---|---|
+| 10 | 99.5% (4/752 missed) | 100% | 161 | 3/7 / 2/7 |
+| 15 | 99.3% (5/752) | 100% | 116 | 4/7 / 3/7 |
+| **20** | **99.1% (7/752)** | 100% | 86 | 4/7 / 3/7 |
+| 25 | 98.5% (11/752) | 98.8% | 70 | 4/7 / 4/7 |
+| 30 | 98.3% (13/752) | 98.8% | 50 | 6/7 / 5/7 |
+| 35 | 97.3% (20/752) | 97.6% | 45 | 6/7 / 6/7 |
+
+Held-out check of the choice itself (threshold fixed on sealed + fresh runs, evaluated on the new-PMC + real-search runs, `scripts/32_threshold_transfer.py`): the 99%-on-dev rule picks score < 5 (dev recall 99.4%), which gives test recall 100% (0 of 403)
+but a median of 227 min on real searches, i.e. it is too expensive; at score < 20 dev recall was 98.6% and test recall 99.5% (2 of 403 missed).
+What the two-hour budget buys: threshold ~20 (recall ~99.1%, 95% CI roughly 98.1-99.5%) for searches up to about 2,000 records at 20 s per record (about 1,400 at 30 s); larger searches (3,000-8,000 records) need threshold 30-35 (recall ~97-98%).
+Per-search specificity varies from 67% to 95%, so the budget rule (not a fixed threshold) should be used. Still not demonstrated: a 99% lower confidence bound.

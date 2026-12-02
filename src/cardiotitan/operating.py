@@ -76,3 +76,16 @@ def review_report(scores, labels, review_ids, t_low, t_high, audit_rate=0.002, s
             n_to_human=n_hu, n_audit_sample=n_aud,
         ))
     return out
+
+
+def choose_budget_threshold(scores, budget_reads, grid=(5, 10, 15, 20, 25, 30, 35)):
+    """Budgeted screening: given the screener's scores for EVERY record of a search (no labels needed), return (threshold, n_passed) for the LOWEST grid
+    threshold (= highest recall) whose pass count fits the human reading budget (records). Returns None if even the highest grid threshold does not fit."""
+    s = np.asarray(scores, float)
+    if s.size == 0:
+        raise ValueError("empty search")
+    for t in sorted(grid):
+        n = int((s >= t).sum())
+        if n <= budget_reads:
+            return t, n
+    return None

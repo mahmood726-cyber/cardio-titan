@@ -8,6 +8,9 @@ Earlier numbers in this README ("~30-42 human reads per 1,000 records") came fro
 **98.8% (95% CI 93.5-99.8%)** but specificity was only **84.4%**, so a human must read ~17% of records: about **58 min at 20 s per record for a 1,000-record search**, and 2-3 hours for searches of several thousand records. The
 one-hour budget is met for only 3 of the 7 real searches. 99% recall is not demonstrated (pooled 98.1%, CI 96.9-98.9%). Details: `docs/COMPARISON.md`.
 
+**With a two-hour human budget (budgeted screening):** score < 20 gives recall ~99.1% (752 table-verified includes, all runs) and fits 4 of the 7 real searches (sizes up to ~2,100 records) at 20 s/record; searches of several thousand
+records need score < 30-35 (recall ~97-98%). Choose the lowest threshold whose pass count fits your budget (`cardiotitan.operating.choose_budget_threshold`). See `docs/COMPARISON.md`.
+
 ## Status (honest summary, 2026-12-03)
 The original target was 99% recall with at most 1-3% of records needing a human. **That target was not reached.**
 

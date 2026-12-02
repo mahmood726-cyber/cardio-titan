@@ -56,3 +56,26 @@ def test_report_counts_are_consistent_and_audit_counts_as_human():
         assert x["n_audit_sample"] >= 1
         assert x["n_missed"] <= x["n_included"]
         assert x["n_auto_include_tp"] <= x["n_auto_include"]
+
+
+def test_budget_threshold_picks_lowest_threshold_that_fits_budget():
+    from cardiotitan.operating import choose_budget_threshold
+    scores = np.array([3] * 50 + [12] * 20 + [22] * 15 + [40] * 10 + [90] * 5)          # 100 records
+    grid = (5, 10, 15, 20, 25, 30, 35)
+    # records passing each grid threshold: >=5: 50, >=10: 50, >=15: 30, >=20: 30, >=25: 15, >=30: 15, >=35: 15 (scores 3/12/22/40/90 x 50/20/15/10/5)
+    assert choose_budget_threshold(scores, budget_reads=50, grid=grid) == (5, 50)      # lowest threshold already fits
+    assert choose_budget_threshold(scores, budget_reads=49, grid=grid) == (15, 30)     # must skip 5 and 10 (50 > 49)
+    assert choose_budget_threshold(scores, budget_reads=30, grid=grid) == (15, 30)
+    assert choose_budget_threshold(scores, budget_reads=20, grid=grid) == (25, 15)
+    assert choose_budget_threshold(scores, budget_reads=100, grid=grid)[0] == 5
+
+
+def test_budget_threshold_fails_closed_when_nothing_fits_or_floor_not_allowed():
+    from cardiotitan.operating import choose_budget_threshold
+    scores = np.array([95] * 40 + [5] * 60)
+    assert choose_budget_threshold(scores, budget_reads=10, grid=(5, 10, 15, 20)) is None      # 40 records >= every grid threshold
+    try:
+        choose_budget_threshold(np.array([]), budget_reads=10)
+    except ValueError:
+        return
+    raise AssertionError("empty search must raise")
