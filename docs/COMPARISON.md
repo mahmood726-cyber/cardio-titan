@@ -95,3 +95,31 @@ Caveats that matter:
 2. **Criteria leakage (Results text in the criteria of 17/24 sealed reviews)** had no material effect: on the 5 reviews of a fixed-rule sensitivity sample whose agent did not default scores (572 records, 43 includes),
    leaky vs clean criteria gave identical recall (97.7%, 1/43 missed both) and specificity 99.4% vs 99.2%. Three of the 8 sampled reviews were unusable because their agent filled unscored records with a default score of 2.
 3. **Process lesson:** parallel screening agents sometimes defaulted or bulk-labelled records. Future runs should require a distinct, non-empty reason per record and reject outputs where >60% of a batch shares one (score, reason).
+
+## Fresh-review A/B test (pre-registration C; run once; 2026-12-03)
+20 reviews never screened before (2,328 records, 179 includes); reviewer A = frozen v1 prompt, reviewer B = recall-oriented v3 prompt, identical inputs; exclude if score < 25; union = exclude only if both exclude.
+Quality check passed (no batch >7% identical reasons; per-record reasons required).
+
+| | Recall (95% CI), all labels | Missed | Specificity | Human reads / 1,000 records |
+|---|---|---|---|---|
+| A | **91.6%** (86.6-94.9) | 15 | 98.4% | ~36 (12 min @20 s) |
+| B | 92.7% (88.0-95.7) | 13 | 98.0% | ~41 |
+| A or B | 92.7% | 13 | 97.8% | ~42 (14 min @20 s) |
+
+**Pre-registered success (union recall >= 99% AND <= 60 min @20 s): NOT met** (recall 92.7%; time is fine). B agrees with A on 99.2% of decisions, so the second reviewer rescued only 2 of 15 misses.
+
+**Why recall looks lower here, and what it does and does not show (post-hoc):** 9 of the 13 union misses are in one Cochrane review (CD005566) and are *not corticosteroid trials* (e.g. high-MUFA diet and cholesterol, ephedrine in caesarean anaesthesia,
+telmisartan P-wave dispersion, pacemaker fallback algorithm): the author-year label resolver matched the wrong papers, i.e. label errors. One more miss is a deep-learning aneurysm-reading study cited in a PMC table. Stratifying by how positives were labelled:
+
+| Positives labelled by | Includes | A recall | A-or-B recall |
+|---|---|---|---|
+| PMC characteristics tables (independent of the screener), fresh | 137 | 97.1% (92.7-98.9) | 97.8% (93.8-99.3) |
+| PMC characteristics tables, sealed run | 212 | 98.6% (95.9-99.5) | n/a |
+| **PMC-table-verified, pooled (37 reviews)** | **349** | **98.0% (95.9-99.0)** | |
+| Cochrane author-year resolver, fresh | 42 | 73.8% | 76.2% |
+| Cochrane author-year resolver, sealed | 55 | 96.4% | n/a |
+
+Specificity on the pooled PMC-verified pools: 98.65%. Conclusions: (1) the best defensible recall estimate is ~98% (CI 95.9-99.0%), not 99%; (2) the Cochrane resolver labels are unreliable and should not be used as ground truth without a stricter match;
+(3) the recall-oriented second reviewer adds ~0.7 point (1 of 137 includes), which is not distinguishable from zero; (4) the remaining real misses are trials whose eligibility rests on context outside the abstract-level criteria
+(acute colchicine studies, secondary analyses of HF trials, an open-label extension).
+The stratification was defined after seeing the misses and is exploratory; the pre-registered primary result is the first table.

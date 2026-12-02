@@ -31,6 +31,11 @@ about **30-38 human reads per 1,000-record search (~10-15 min at 20 s/record)**.
 Important limits: the pools may be easier than a librarian-built search (on tight topical pools specificity was ~70%, i.e. ~300 reads per 1,000); some agents bulk-labelled obviously off-topic records;
 24 reviews / ~13 independent clusters; human time per record is an assumption. Details and caveats: `docs/COMPARISON.md`.
 
+## Newest result (2026-12-03): fresh-review A/B test, pre-registered, run once
+On 20 never-screened reviews (2,328 records, 179 includes) the Claude first-pass screener reached **recall 91.6% on all labels** (union with a recall-oriented second reviewer: 92.7%), specificity ~98%, about 36-42 human reads per 1,000 records.
+The pre-registered success criterion (union recall >= 99%) was **not met**. Most of the gap is label error in Cochrane study matches (9 "misses" were not corticosteroid trials at all); on the 349 includes whose labels come from reviews' own
+characteristics tables (37 reviews, fresh + sealed) recall is **98.0% (95% CI 95.9-99.0%)**. The 99% target is therefore not demonstrated. Details, caveats and the post-hoc stratification: `docs/COMPARISON.md`.
+
 ## What is reusable
 - `data/processed/universe.parquet` (built by `scripts/13`): 121,300 rows = 24,898 CT.gov interventional cardiology RCTs with structured PICO
   (population complete; outcomes 98.8%; comparator typed for 82.9%, the rest flagged missing) + 96,402 PubMed-only RCT records with PICO left null.
