@@ -5,3 +5,8 @@ __pycache__/
 *.pyc
 outputs/cache/
 .pytest_cache/
+outputs/*.log
+outputs/model/
+outputs/adjudication_*.csv
+outputs/fresh_reviews.json
+outputs/clean_sensitivity_reviews.json

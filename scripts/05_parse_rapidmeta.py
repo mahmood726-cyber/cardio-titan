@@ -58,6 +58,8 @@ def parse_app(path):
 
 
 def main():
+    if not SRC_DIRS:
+        sys.exit("Set CARDIOTITAN_RAPIDMETA_DIRS (os.pathsep-separated app directories)")
     uni = {}
     for l in open(ROOT / "data/raw/ctgov_cardio.jsonl", encoding="utf-8"):
         r = json.loads(l)

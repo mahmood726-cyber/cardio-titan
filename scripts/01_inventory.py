@@ -13,14 +13,18 @@ sys.path.insert(0, str(ROOT / "src"))
 sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8", errors="replace")
 from cardiotitan import pubmed  # noqa: E402
 
-P70 = Path(r"C:\Projects\Pairwise70\data")
+import os
+_P70 = os.environ.get("CARDIOTITAN_P70_DATA")  # directory of Pairwise70 *.rda files (no default: fail closed)
+P70 = Path(_P70) if _P70 else None
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--limit", type=int, default=0)
-    ap.add_argument("--p70", default=str(P70))
+    ap.add_argument("--p70", default=str(P70) if P70 else None, help="dir of Pairwise70 *.rda (or set CARDIOTITAN_P70_DATA)")
     a = ap.parse_args()
+    if not a.p70:
+        sys.exit("Set --p70 or CARDIOTITAN_P70_DATA to the Pairwise70 data directory")
     files = sorted(glob.glob(str(Path(a.p70) / "*.rda")))
     if a.limit:
         files = files[: a.limit]
