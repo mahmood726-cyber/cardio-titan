@@ -10,3 +10,7 @@ outputs/model/
 outputs/adjudication_*.csv
 outputs/fresh_reviews.json
 outputs/clean_sensitivity_reviews.json
+STUCK_FAILURES.md
+STUCK_FAILURES.jsonl
+sentinel-findings.md
+sentinel-findings.jsonl

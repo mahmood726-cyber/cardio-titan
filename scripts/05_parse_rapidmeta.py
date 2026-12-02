@@ -11,7 +11,9 @@ sys.path.insert(0, str(ROOT / "src"))
 sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8", errors="replace")
 from cardiotitan.pico import in_scope_ctgov  # noqa: E402
 
-SRC_DIRS = [r"C:\Projects\rapidmeta-finerenone"] + sorted(glob.glob(r"C:\Projects\*LivingMeta*"))
+import os
+# directories holding rapidmeta / LivingMeta *.html apps, separated by os.pathsep (no default: fail closed)
+SRC_DIRS = [d for d in os.environ.get("CARDIOTITAN_RAPIDMETA_DIRS", "").split(os.pathsep) if d]
 NCT = re.compile(r"NCT\d{8}")
 
 
