@@ -40,6 +40,7 @@ def main():
     ap.add_argument("--batch", type=int, default=50)
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--min-pos", type=int, default=8)
+    ap.add_argument("--all-reviews", action="store_true", help="use every review in the split (sealed run); default: one per cluster")
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
     out = Path(a.out)
@@ -50,8 +51,10 @@ def main():
     npos = d[d.label == 1].groupby("review_id").size()
     # one review per cluster (avoid near-duplicate reviews), enough positives
     cand = d[d.review_id.isin(npos[npos >= a.min_pos].index)].drop_duplicates("review_id")[["review_id", "split_key"]]
-    cand = cand.drop_duplicates("split_key").sample(frac=1, random_state=a.seed)
-    chosen = cand["review_id"].tolist()[: a.n_reviews]
+    if not a.all_reviews:
+        cand = cand.drop_duplicates("split_key")
+    cand = cand.sample(frac=1, random_state=a.seed)
+    chosen = cand["review_id"].tolist()[: (10**6 if a.all_reviews else a.n_reviews)]
     keyrows, k = [], 0
     for ri, rid in enumerate(chosen, 1):
         r = d[d.review_id == rid]
