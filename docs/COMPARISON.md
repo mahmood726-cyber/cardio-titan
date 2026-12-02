@@ -127,3 +127,17 @@ The stratification was defined after seeing the misses and is exploratory; the p
 ### Step 1 follow-up: strict Cochrane label rule (post-hoc, screener-independent; scripts/25)
 Keep a Cochrane (author-year) positive only if its resolver match score >= 7.5 (exact year + first author + RCT type + >= 1 shared MeSH). Dropped 12 of 97 Cochrane positives (11 in CD005566); the rule is conservative and also dropped a few genuine corticosteroid trials.
 Re-scored (existing screener outputs, no new LLM calls): sealed A recall 98.5% (96.2-99.4), fresh A 95.8% (91.7-98.0), fresh B 97.0% (93.2-98.7), fresh A-or-B 97.0%, **pooled 44 reviews, 434 includes, A: 97.5% (95.5-98.6)**, specificity ~98.4-99.2%.
+
+## New table-verified PMC reviews (pre-registration D; reviewer A only; run once; 2026-12-03)
+25 never-screened PMC meta-analyses; positives = PubMed-tagged trials cited in each review's "characteristics of included studies" table (screener-independent; need not be in my RCT universe); 2,853 records, 320 includes, 2,533 negatives
+(broad MeSH-OR + RCT-filter search samples, review-cited PMIDs excluded). Quality check passed (no bulk-labelled batches).
+
+| | Result |
+|---|---|
+| Recall | **99.06%** (95% CI 97.3-99.7%); 3 of 320 missed (POINT clopidogrel+aspirin in minor stroke; New Nordic Diet weight/BP; interval cycling in older adults) |
+| Specificity | 98.9% (CI 98.5-99.3%) |
+| Human reads per 1,000 records (2% includes, +0.2% audit) | ~32 = 11 min @20 s, 16 min @30 s |
+| Reviews with recall >= 95% | 22 of 25 |
+
+**Pooled with every earlier strict-verified run** (sealed realistic + fresh A + this run; 754 includes, 14 missed): recall **98.1% (95% CI 96.9-98.9%)**. The lower bound is below 99%, so **99% recall is still not supported**, although one run (this one) reached it.
+The spread across runs (95.8% to 99.1%) is wider than the within-run intervals suggest, i.e. performance depends on the review mix. Pools remain broad-search samples, which are probably easier than a librarian-built search (see caveat 1 above).

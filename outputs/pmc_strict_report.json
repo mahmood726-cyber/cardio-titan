@@ -1,0 +1,179 @@
+{
+ "reviews": 25,
+ "records": 2853,
+ "includes": 320,
+ "negatives": 2533,
+ "missed": 3,
+ "recall": 0.990625,
+ "recall_ci95": [
+  0.9728,
+  0.9968
+ ],
+ "specificity": 0.9893407027240426,
+ "spec_ci95": [
+  0.9845,
+  0.9927
+ ],
+ "human_reads_per_1000": 32.258611330438235,
+ "per_review": [
+  {
+   "review_id": "PMC12049831",
+   "n_pos": 9,
+   "missed": 0,
+   "spec": 0.9897959183673469
+  },
+  {
+   "review_id": "PMC12335772",
+   "n_pos": 9,
+   "missed": 0,
+   "spec": 1.0
+  },
+  {
+   "review_id": "PMC12530399",
+   "n_pos": 5,
+   "missed": 0,
+   "spec": 1.0
+  },
+  {
+   "review_id": "PMC12635518",
+   "n_pos": 10,
+   "missed": 1,
+   "spec": 0.9878048780487805
+  },
+  {
+   "review_id": "PMC12662640",
+   "n_pos": 5,
+   "missed": 0,
+   "spec": 0.9333333333333333
+  },
+  {
+   "review_id": "PMC12833118",
+   "n_pos": 5,
+   "missed": 0,
+   "spec": 1.0
+  },
+  {
+   "review_id": "PMC12853707",
+   "n_pos": 11,
+   "missed": 0,
+   "spec": 1.0
+  },
+  {
+   "review_id": "PMC12862861",
+   "n_pos": 13,
+   "missed": 0,
+   "spec": 0.9814814814814815
+  },
+  {
+   "review_id": "PMC12989412",
+   "n_pos": 19,
+   "missed": 1,
+   "spec": 0.9805825242718447
+  },
+  {
+   "review_id": "PMC13124407",
+   "n_pos": 9,
+   "missed": 0,
+   "spec": 1.0
+  },
+  {
+   "review_id": "PMC13133535",
+   "n_pos": 40,
+   "missed": 0,
+   "spec": 1.0
+  },
+  {
+   "review_id": "PMC13229893",
+   "n_pos": 36,
+   "missed": 0,
+   "spec": 1.0
+  },
+  {
+   "review_id": "PMC13270750",
+   "n_pos": 6,
+   "missed": 0,
+   "spec": 1.0
+  },
+  {
+   "review_id": "PMC13337444",
+   "n_pos": 7,
+   "missed": 0,
+   "spec": 0.9830508474576272
+  },
+  {
+   "review_id": "PMC13449999",
+   "n_pos": 40,
+   "missed": 0,
+   "spec": 0.9512195121951219
+  },
+  {
+   "review_id": "PMC13476264",
+   "n_pos": 7,
+   "missed": 0,
+   "spec": 1.0
+  },
+  {
+   "review_id": "PMC13522663",
+   "n_pos": 11,
+   "missed": 0,
+   "spec": 0.9826086956521739
+  },
+  {
+   "review_id": "PMC13531798",
+   "n_pos": 8,
+   "missed": 0,
+   "spec": 0.9844961240310077
+  },
+  {
+   "review_id": "PMC13587446",
+   "n_pos": 5,
+   "missed": 0,
+   "spec": 1.0
+  },
+  {
+   "review_id": "PMC13597600",
+   "n_pos": 6,
+   "missed": 0,
+   "spec": 1.0
+  },
+  {
+   "review_id": "PMC13650263",
+   "n_pos": 9,
+   "missed": 0,
+   "spec": 1.0
+  },
+  {
+   "review_id": "PMC13654994",
+   "n_pos": 15,
+   "missed": 1,
+   "spec": 1.0
+  },
+  {
+   "review_id": "PMC13660585",
+   "n_pos": 10,
+   "missed": 0,
+   "spec": 0.9906542056074766
+  },
+  {
+   "review_id": "PMC13713430",
+   "n_pos": 8,
+   "missed": 0,
+   "spec": 0.9680851063829787
+  },
+  {
+   "review_id": "PMC13789720",
+   "n_pos": 17,
+   "missed": 0,
+   "spec": 1.0
+  }
+ ],
+ "pooled": {
+  "includes": 754,
+  "missed": 14,
+  "recall": 0.9814323607427056,
+  "ci95": [
+   0.9691,
+   0.9889
+  ]
+ }
+}
