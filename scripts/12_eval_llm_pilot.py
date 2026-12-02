@@ -13,11 +13,11 @@ sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8", errors="repla
 from cardiotitan.operating import fit_thresholds, disposition  # noqa: E402
 
 
-def main(d):
+def main(d, pat="out_*.json"):
     key = pd.read_csv(Path(d) / "key_DO_NOT_READ.csv", dtype={"pmid": str})
     sc = {}
-    for f in sorted(glob.glob(str(Path(d) / "out_*.json"))):
-        sc.update({str(k): float(v) for k, v in json.load(open(f, encoding="utf-8")).items()})
+    for f in sorted(glob.glob(str(Path(d) / pat))):
+        sc.update({str(k): float(v[0] if isinstance(v, (list, tuple)) else v) for k, v in json.load(open(f, encoding="utf-8")).items()})
     k = key[key["pmid"].isin(sc)].copy()
     print(f"scored {len(k)}/{len(key)}  includes={int(k.label.sum())}")
     assert len(k) > 0 and k.label.sum() > 0
@@ -37,4 +37,4 @@ def main(d):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1])
+    main(sys.argv[1], sys.argv[2] if len(sys.argv) > 2 else "out_*.json")
