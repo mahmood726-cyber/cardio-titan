@@ -16,3 +16,10 @@ specificity at recall >= 0.99 (oracle, descriptive only); per-review table. Prox
 
 Success criteria (unchanged from the user goal): pooled recall >= 0.99 AND projected human share <= 3% (stretch 1%). Expected to fail on specificity; will be reported as-is.
 Not allowed after seeing sealed results: changing the prompt, thresholds, sample, model, or criteria text and re-running the same sealed set. A new version = new pre-registration + disclosure of this run.
+
+## Addendum A (2026-12-03, decided BEFORE any sealed score or label was inspected)
+Execution deviation: the agent that screened batches 14-23 reported reading abstracts truncated to ~420-900 chars (frozen prompt rule 1 requires the full abstract)
+and, in 21-22, guessing publication years from PMIDs (records carry no year). This is an execution fault, not a protocol change.
+Action: batches 14-23 are re-screened with an explicit full-abstract instruction and the clarification "publication year is not provided; do not exclude on date
+unless the abstract itself shows it". The truncated outputs are preserved as trunc_out_*.json and BOTH runs are reported; the faithful re-run is the primary result.
+Prompt text, thresholds (25 primary / 30 secondary), sample and model are unchanged. No score or label was viewed before this decision.
