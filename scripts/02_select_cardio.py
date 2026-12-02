@@ -70,7 +70,7 @@ def main():
         w = csv.DictWriter(f, fieldnames=list(rows[0]))
         w.writeheader(); w.writerows(rows)
     keep = [x for x in rows if x["tier"] in ("core", "vascular")]
-    (ROOT / "data" / "processed" / "review_ids.json").write_text(json.dumps(sorted(x["review_id"] for x in keep)), encoding="utf-8")
+    (ROOT / "data" / "processed" / "cardio_whitelist.json").write_text(json.dumps(sorted(x["review_id"] for x in keep)), encoding="utf-8")
     print("tiers:", Counter(x["tier"] for x in rows))
     print("cardio by split:", Counter(x["split"] for x in keep))
     print("cardio included-study totals by split:",

@@ -21,15 +21,24 @@ PRIO = {"sealed": 0, "valid": 1, "train": 2}
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--cap", type=int, default=1500)
+    ap.add_argument("--dev", action="store_true", help="partial-cache DEVELOPMENT run -> data/processed/dev (never evidence)")
     a = ap.parse_args()
-    ids = json.loads((ROOT / "data/processed/pubmed_universe_ids.json").read_text(encoding="utf-8"))
     cache = pubmed.Cache(ROOT / "data/raw/pubmed_cache.sqlite")
-    recd = cache.get_many(ids)
-    assert len(recd) >= 0.98 * len(ids), f"universe incomplete: {len(recd)}/{len(ids)}"
+    if a.dev:
+        recd = {}
+        for pm_, js in cache.db.execute("select pmid, js from rec"):
+            r_ = json.loads(js)
+            if {"Randomized Controlled Trial", "Controlled Clinical Trial"} & set(r_["ptypes"]):
+                recd[pm_] = r_
+        print("DEV partial universe:", len(recd), flush=True)
+    else:
+        ids = json.loads((ROOT / "data/processed/pubmed_universe_ids.json").read_text(encoding="utf-8"))
+        recd = cache.get_many(ids)
+        assert len(recd) >= 0.98 * len(ids), f"universe incomplete: {len(recd)}/{len(ids)}"
     records = list(recd.values())
     idx = build_index(records)
     revs = {r["review_id"]: r for r in json.loads((ROOT / "data/processed/reviews_raw.json").read_text(encoding="utf-8"))}
-    keep = json.loads((ROOT / "data/processed/review_ids.json").read_text(encoding="utf-8"))
+    keep = json.loads((ROOT / "data/processed/cardio_whitelist.json").read_text(encoding="utf-8"))
     rows, rstats, texts = [], [], {}
     for rid in keep:
         rev = revs[rid]
@@ -54,7 +63,8 @@ def main():
     df = df[df["prio"] == df["pmid"].map(best)].drop(columns="prio")
     # within-split duplicates across reviews are fine (different review criteria); within a review dedupe
     df = df.drop_duplicates(["review_id", "pmid"])
-    out = ROOT / "data/processed"
+    out = ROOT / "data/processed" / ("dev" if a.dev else "")
+    out.mkdir(parents=True, exist_ok=True)
     df.to_parquet(out / "corpus.parquet", index=False)
     (out / "review_ids.json").write_text(json.dumps(sorted(set(df["review_id"]))), encoding="utf-8")
     (out / "reviews_text.json").write_text(json.dumps(texts), encoding="utf-8")

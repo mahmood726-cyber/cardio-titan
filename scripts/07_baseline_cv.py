@@ -32,10 +32,12 @@ def frontier(s, y, target=0.99):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--folds", type=int, default=5)
+    ap.add_argument("--dev", action="store_true")
     a = ap.parse_args()
-    df = pd.read_parquet(ROOT / "data/processed/corpus.parquet")
+    base = ROOT / "data/processed" / ("dev" if a.dev else "")
+    df = pd.read_parquet(base / "corpus.parquet")
     df = df[df["split"].isin(["train", "valid"])].reset_index(drop=True)
-    texts = json.loads((ROOT / "data/processed/reviews_text.json").read_text(encoding="utf-8"))
+    texts = json.loads((base / "reviews_text.json").read_text(encoding="utf-8"))
     vec = fit_tfidf(doc_text(df))
     X = pair_features(df, texts, vec)
     y = df["label"].values.astype(int)
@@ -54,7 +56,7 @@ def main():
     for t, r in res.items():
         print(f"target recall {t}:", json.dumps({k: (round(v, 4) if isinstance(v, float) else v) for k, v in r.items()}))
     (ROOT / "outputs").mkdir(exist_ok=True)
-    (ROOT / "outputs/baseline_cv.json").write_text(json.dumps(res), encoding="utf-8")
+    (ROOT / "outputs" / ("baseline_cv_DEV.json" if a.dev else "baseline_cv.json")).write_text(json.dumps(res), encoding="utf-8")
 
 
 if __name__ == "__main__":
