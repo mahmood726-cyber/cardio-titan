@@ -59,6 +59,8 @@ def main():
         hits = set(v["ids"]); rec_ = len(hits & set(pos)) / len(pos)
         surv.append(dict(review_id=rid, hits=v["count"], n_pos=len(pos), search_recall=round(rec_, 2), screened_before=rid in used))
     S = pd.DataFrame(surv)
+    if "screened_before" in S:
+        S["screened_before"] = S["screened_before"].fillna(False).astype(bool)
     print(f"reviews with an extractable strategy and >=5 table-verified trials: {len(S)}")
     ok = S[(S.get('hits', 0) >= 100) & (S.get('hits', 0) <= 20000) & (S.get('search_recall', 0) >= 0.6)] if "hits" in S else S.iloc[0:0]
     print(f"usable (100 <= hits <= 20,000 and search recall >= 0.6): {len(ok)} | of them never screened before: {int((~ok.screened_before).sum()) if len(ok) else 0}")

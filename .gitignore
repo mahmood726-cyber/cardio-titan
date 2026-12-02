@@ -15,3 +15,6 @@ STUCK_FAILURES.jsonl
 sentinel-findings.md
 sentinel-findings.jsonl
 outputs/adjudication_app*.html
+outputs/adjudication_sheet_v2.csv
+outputs/adjudication_key_v2_DO_NOT_OPEN.csv
+outputs/real_search_survey.csv
