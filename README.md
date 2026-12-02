@@ -1,0 +1,38 @@
+# CardioTitan
+
+A research prototype for title/abstract screening of **cardiology interventional RCTs**, searching only PubMed/MEDLINE and
+ClinicalTrials.gov (ISRCTN is a minor third source and is not yet implemented). It is **not** a validated replacement for human screening.
+
+## Status (honest summary, 2026-12-03)
+The original target was 99% recall with at most 1-3% of records needing a human. **That target was not reached.**
+
+| Method (sealed reviews unless stated) | Recall | Share of negatives auto-excluded | Human share |
+|---|---|---|---|
+| Lexical + MedCPT embeddings + LightGBM, thresholds fit by cross-fitting (24 sealed reviews) | 100% (excludes ~nothing) | 0.02% | ~100% |
+| Claude screener (Sonnet subagents), review's own eligibility text, threshold score < 25 (24 sealed reviews, 252 includes, pre-registered, run once) | 96.8% (8 of 252 missed) | 69.6% | ~15% (projected) |
+| same, threshold score < 30 | 96.0% | 75.2% | ~13% (projected) |
+
+Read these numbers carefully:
+- Negatives are *topical PubMed pools*, not real search results, and they contain unlabeled eligible trials, so specificity is a **lower bound**.
+- Positives came from tables of open-access meta-analyses and from resolving Cochrane study labels, and contain **label errors** (at least 4 of the 8 "missed" includes look
+  mis-attributed), so recall is also understated. A blinded clinician adjudication sheet (`outputs/adjudication_sheet.csv`) exists to measure how much; it is **unfilled**.
+- Human share for the Claude screener is *projected* from per-review specificity at the real pool size; it was not measured on real search results.
+- Sealed set: 24 reviews / 13 independent clusters / 252-267 includes, below the pre-registered bar of 30 reviews; the real Cohen gold pools were never evaluated.
+- Claude screening needs the review's real eligibility criteria. Criteria guessed from secondary documents lost 19 of 25 includes (exploratory, discarded).
+
+## What is reusable
+- `data/processed/universe.parquet` (built by `scripts/13`): 121,300 rows = 24,898 CT.gov interventional cardiology RCTs with structured PICO
+  (population complete; outcomes 98.8%; comparator typed for 82.9%, the rest flagged missing) + 96,402 PubMed-only RCT records with PICO left null.
+  49% of registry trials link to PubMed. Raw data are not committed (gitignored).
+- Offline PubMed/CT.gov universe builders, label->PMID resolver, PMC meta-analysis miner, leakage-guarded corpus builder (PMID/DOI/NCT level),
+  pre-registered split (hash of the cluster key), freeze-then-evaluate-once script, blinded LLM batch builder and scorer.
+- Tests: `python -m pytest tests -q` (unit tests pass; `tests/test_blinded_acceptance.py` encodes the original goal and still fails by design).
+
+## Pipeline (scripts/)
+01 inventory Pairwise70 reviews -> 02 cardiology whitelist -> 04a/04b CT.gov and PubMed universes -> 06 corpus -> 07/07b grouped-CV baselines ->
+08 MedCPT embeddings -> 14 freeze + sealed eval (lexical/embedding model) -> 15-17 LLM screening batches and pre-registered scoring ->
+18 adjudication sheet. See `docs/SPEC.md`, `docs/PLAN.md`, `docs/llm_sealed_preregistration.md` and `PROGRESS.md`.
+
+## Known limits
+No GPU (CPU-only fine-tuning not attempted); PubMed v1 cache had an identifier-parsing bug (v2 fixes it); only 42% of Cochrane-listed included trials resolve into the
+PubMed universe; existing open-access meta-analyses cover ~0.6% of the universe (no saturation yet); records carry no publication year in LLM batches.
