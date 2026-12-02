@@ -177,3 +177,15 @@ Held-out check of the choice itself (threshold fixed on sealed + fresh runs, eva
 but a median of 227 min on real searches, i.e. it is too expensive; at score < 20 dev recall was 98.6% and test recall 99.5% (2 of 403 missed).
 What the two-hour budget buys: threshold ~20 (recall ~99.1%, 95% CI roughly 98.1-99.5%) for searches up to about 2,000 records at 20 s per record (about 1,400 at 30 s); larger searches (3,000-8,000 records) need threshold 30-35 (recall ~97-98%).
 Per-search specificity varies from 67% to 95%, so the budget rule (not a fixed threshold) should be used. Still not demonstrated: a 99% lower confidence bound.
+
+## Human adjudication of the 18 screener "misses" (one reader, blind)
+
+The 18 positives scored < 25 across the realistic runs (11 from PMC characteristics tables, 7 from Cochrane author-year matches) were shown, with the review criteria and without scores or labels, to one human reader (Y/N/U). An earlier export with every row marked Y was discarded as unusable. An AI reader judged the same 18 independently of the key.
+
+| | Result |
+|---|---|
+| Judged not eligible (N) | 17 of 18 (all 7 Cochrane, 10 of 11 PMC) |
+| Judged eligible (Y) | 1 of 18 (PMID 24664189, score 20) |
+| Human vs AI reader | agreed on 17 of 18 |
+
+Two recall figures follow and should not be mixed: against the review authors' own inclusion list recall is ~98.5% at score < 25 (11/752 missed); against the reader's eligibility judgement from the abstract it is ~99.9% (1/752 missed). The gap is trials the authors included for reasons not visible in the abstract, or label error (Cochrane resolver errors were already known for CD005566), or criteria text truncated to 1,800 characters in the sheet. One reader, 18 trials: this supports but does not prove 99% recall, and says nothing about specificity (the 70 high-scored "negatives" are adjudicated separately). The first export of all-Y answers and the AI reader's answers are local-only (outputs/ is gitignored).
