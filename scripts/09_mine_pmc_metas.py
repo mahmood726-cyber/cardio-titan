@@ -24,10 +24,10 @@ BAD = re.compile(r"\b(cancer|tumou?r|oncolog\w*|stroke only|dental|neonat\w*|pre
                  r"observational|cohort|machine learning|prognos\w*|prediction)\b", re.I)
 
 
-def get(url, params=None, tries=5):
+def get(url, params=None, tries=3):
     for k in range(tries):
         try:
-            r = requests.get(url, params=params, timeout=90)
+            r = requests.get(url, params=params, timeout=25)
             if r.status_code in (429, 500, 502, 503, 504):
                 raise RuntimeError(r.status_code)
             if r.status_code == 404:
@@ -79,7 +79,8 @@ def main():
         else:
             r = get(EP + f"{c['pmcid']}/fullTextXML")
             xml = r.text if r is not None else ""
-            f.write_text(xml, encoding="utf-8")
+            if len(xml) > 200:          # never cache a failed/empty fetch (it would be skipped forever)
+                f.write_text(xml, encoding="utf-8")
             time.sleep(0.2)
         ex = extract_included(xml)
         if len(ex["pmids"]) >= 5:
