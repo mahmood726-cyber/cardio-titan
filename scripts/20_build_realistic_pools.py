@@ -32,7 +32,7 @@ def main():
     a = ap.parse_args()
     corpus = pd.read_parquet(ROOT / "data/processed/corpus.parquet")
     texts = json.loads((ROOT / "data/processed/reviews_text.json").read_text(encoding="utf-8"))
-    d = corpus[corpus.split == a.split]
+    d = corpus if a.split == "any" else corpus[corpus.split == a.split]
     npos = d[d.label == 1].groupby("review_id").size()
     cand = d[d.review_id.isin(npos[npos >= a.min_pos].index)].drop_duplicates("review_id")[["review_id", "split_key"]]
     if not a.all_reviews:
