@@ -23,6 +23,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--cap", type=int, default=1500)
     ap.add_argument("--dev", action="store_true", help="partial-cache DEVELOPMENT run -> data/processed/dev (never evidence)")
+    ap.add_argument("--pmc-files", nargs="*", default=["pmc_reviews.json"], help="PMC review json files under data/processed (union by review_id)")
+    ap.add_argument("--out-name", default="", help="write to data/processed/<out-name>/ instead of data/processed/")
     a = ap.parse_args()
     proc = ROOT / "data/processed"
     cache = pubmed.Cache(ROOT / "data/raw" / pubmed.CACHE_FILE)
@@ -49,8 +51,12 @@ def main():
 
     coch = {r["review_id"]: r for r in json.loads((proc / "reviews_raw.json").read_text(encoding="utf-8"))}
     keep = json.loads((proc / "cardio_whitelist.json").read_text(encoding="utf-8"))
-    pmc_path = proc / "pmc_reviews.json"
-    pmc = {r["review_id"]: r for r in (json.loads(pmc_path.read_text(encoding="utf-8")) if pmc_path.exists() else [])}
+    pmc = {}
+    for fn in a.pmc_files:
+        pp = proc / fn
+        if pp.exists():
+            for r in json.loads(pp.read_text(encoding="utf-8")):
+                pmc.setdefault(r["review_id"], r)
     print(f"cochrane whitelist={len(keep)} pmc reviews={len(pmc)}", flush=True)
 
     labeled, texts, rstats = {}, {}, []
@@ -93,7 +99,7 @@ def main():
     npos = df[df.label == 1].groupby("review_id").size()
     ok = set(npos[npos >= MIN_POS].index)
     df = df[df["review_id"].isin(ok)]
-    out_dir = proc / ("dev" if a.dev else "")
+    out_dir = proc / ("dev" if a.dev else a.out_name)
     out_dir.mkdir(parents=True, exist_ok=True)
     df.to_parquet(out_dir / "corpus.parquet", index=False)
     (out_dir / "review_ids.json").write_text(json.dumps(sorted(set(df["review_id"]))), encoding="utf-8")
