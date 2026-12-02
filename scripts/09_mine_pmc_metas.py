@@ -43,7 +43,15 @@ def get(url, params=None, tries=5):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--max", type=int, default=2500)
+    ap.add_argument("--wide", action="store_true", help="broader query (drops the free-text RCT phrase; adds Heart/Vascular Diseases, Hypertension MeSH)")
+    ap.add_argument("--out", default="pmc_reviews.json")
     a = ap.parse_args()
+    global Q
+    if a.wide:
+        Q = ('(OPEN_ACCESS:y) AND (TITLE:"meta-analysis" OR TITLE:"systematic review" OR TITLE:"network meta") AND '
+             '(MESH:"Cardiovascular Diseases" OR MESH:"Heart Diseases" OR MESH:"Hypertension" OR MESH:"Vascular Diseases" OR '
+             'MESH:"Myocardial Infarction" OR MESH:"Heart Failure" OR MESH:"Atrial Fibrillation") AND PUB_YEAR:[2008 TO 2026] AND '
+             'SRC:MED NOT TITLE:protocol NOT TITLE:"diagnostic accuracy" NOT TITLE:prognostic')
     raw = ROOT / "data/raw/pmc"
     raw.mkdir(parents=True, exist_ok=True)
     cands, cur = [], "*"
@@ -80,7 +88,7 @@ def main():
                             review_mesh=mesh, review_year=c.get("pubYear", ""), pmids=ex["pmids"], basis=ex["basis"], n_refs=ex["n_refs"]))
         if i % 50 == 0:
             print(f"[{i}/{len(keep)}] kept={len(out)}", flush=True)
-    (ROOT / "data/processed/pmc_reviews.json").write_text(json.dumps(out), encoding="utf-8")
+    (ROOT / "data/processed" / a.out).write_text(json.dumps(out), encoding="utf-8")
     from collections import Counter
     print("DONE kept", len(out), Counter(o["basis"] for o in out))
 
