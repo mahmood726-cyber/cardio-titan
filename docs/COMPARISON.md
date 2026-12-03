@@ -227,3 +227,16 @@ The single miss (score 15) is PMID 32245746, dapagliflozin and left-ventricular 
 | 80 | 73.2% | 85.9% | 2.9% |
 
 Reading: with one AI score and a human reading everything above a cut, a 3% human share costs 14-27% recall; ~99% recall needs a 20-25% share. The 3% target is not met by this design; closing the gap needs the 25-70 score band (about 18% of records, holding ~20% of the includes) to be resolved without a human, which has NOT been tested. Filter check: all 707 distinct positive PMIDs are retrieved by the Cochrane sensitivity-maximising MEDLINE RCT filter (with NOT animals-only), but positives were selected as PubMed-tagged trials, so this is circular and not a sensitivity estimate (published sensitivity ~0.96, Cochrane Handbook ch. 4; JMLA 2020).
+
+## Two reviewers + adjudicator (pre-registration H, `docs/llm_dual_preregistration.md`): result
+
+Pools: 7 real-search reviews + the GLP-1 MEDLINE search (1,407 records, 92 table-verified positives). Reviewer A (v1) and reviewer B (v3) scored every record blind; records with A < 25 and B < 25 were excluded, A >= 70 and B >= 70 were AI-included (human verifies), the other 357 went to the adjudicator (v4, blind to scores). Routing: 942 excluded (0 positives), 108 AI-included (83 positives), 357 disputed (9 positives). Adjudicator: 6 of 9 disputed positives kept, 3 excluded; of 348 disputed negatives it passed 21.
+
+| Scheme | Positives missed | Recall | Human share (2% prevalence + 0.2% audit) |
+|---|---|---|---|
+| A < 25 alone | 1 / 92 | 98.9% | 21.7% |
+| B < 25 alone | 0 / 92 | 100% | 28.4% |
+| A or B >= 25 (all disputed to a human) | 0 / 92 | 100% | 30.0% |
+| **Two reviewers + adjudicator (pre-registered)** | **3 / 92** | **96.7% (95% CI 90.8-98.9%)** | **5.6%** |
+
+Pre-registered pass bar: recall >= 98% AND human share <= 8%. Share passed; **recall failed (96.7%)**, so the scheme did not pass, and the user's 3% target was not met (5.6%). The 3 adjudicator misses (PMIDs 34711976 [A 35, B 90], 39921932 [A 22, B 50], 34184544 [A 30, B 45]) were all disputed positives the adjudicator excluded; one had reviewer B at 90. Deviation to report: one adjudicator reader applied one review's own broader design criteria (observational accepted) instead of the prompt's randomised-only wording on two batches. Not run post hoc (would need a new pre-registration and fresh pools): routing disputed records with B >= 70 to humans, or treating adjudicator uncertainty as human.
