@@ -200,3 +200,14 @@ Pool: the 403 unique records of the separate glp1-cvot-repro project's Ovid MEDL
 | 20 | 0 / 9 | 100% (70-100%) | 145 / 403 | 65.5% |
 
 Lowest positive score: FLOW 70 (a kidney trial with MACE secondary); the other eight scored 95-97. Reading 130 records is about 43 min at 20 s per record. Specificity is lower than on the authors' searches because this pool is topical: most negatives are secondary analyses, post-hoc reports and design papers of the same trials, which the screener passes to full text by design (and unlabelled eligible reports count as negatives). Limits: only 9 positives (a 9/9 result cannot support a 99% lower bound), one review, the search was written after the trials were known (this tests the screener, not the search), one reader. It is consistent with, and does not add much beyond, the pooled results above.
+
+## External test on 10 recent topic meta-analyses (pre-registration G, `docs/llm_topics_preregistration.md`)
+
+Reviews (2024-2026, open access, positives from characteristics tables verified as PubMed trials): 2 SGLT2/finerenone, 3 PCSK9/inclisiran/LDL, 5 colchicine (2 of them stroke). TAVI: no qualifying RCT meta-analysis was found (they pool observational comparisons), so TAVI is not tested. 1,060 records, 116 positives, all 1,060 reasons distinct (no bulk scoring). Frozen v1 prompt, one Sonnet reader, thresholds fixed beforehand.
+
+| Exclude if score < | Missed | Recall (95% Wilson) | Passed | Specificity |
+|---|---|---|---|---|
+| 25 | 1 / 116 | 99.1% (95.3-99.8%) | 126 / 1,060 | 98.8% |
+| 20 | 1 / 116 | 99.1% (95.3-99.8%) | 128 / 1,060 | 98.6% |
+
+The single miss (score 15) is PMID 32245746, dapagliflozin and left-ventricular remodelling, cited by the SGLT2/finerenone/RAS network meta-analysis PMC13219348; the screener read it as outside that review's population. Next-lowest positives scored 30-45. Specificity is optimistic: these are broad topical pools (none of the reviews printed an extractable PubMed strategy), so do not use it to size human workload. Adding these 116 to the earlier 752 PMC-verified positives gives roughly 98.6% recall at < 25 (12/868 missed) and 99.1% at < 20 (8/868), unchanged in substance. A 99% lower confidence bound is still not demonstrated.
