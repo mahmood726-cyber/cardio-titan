@@ -2,6 +2,7 @@
 import re
 
 TAG = re.compile(r'\[(MeSH( Terms)?|Mesh|tiab|Title/Abstract|All Fields|ti|ab|tw|pt|Majr|MeSH Major Topic|Text Word)\]', re.I)
+MAX_EXPANDED = 20000
 SMART = {"“": '"', "”": '"', "„": '"', "″": '"', "‘": "'", "’": "'", " ": " "}
 
 
@@ -46,13 +47,24 @@ def _numbered(t):
     if len(defs) < 3 or any(not v for v in defs.values()):
         return None
 
+    memo = {}
+
     def expand(k, depth=0):
+        # A line may reference only LOWER-numbered lines (never itself or a later one); memoised and size-capped so a self-referential or
+        # exponentially fanning table cannot exhaust memory (a MemoryError was seen on a real review table).
         if depth > 15 or k not in defs:
             return None
+        if k in memo:
+            return memo[k]
         def rep(m):
-            sub = expand(int(m.group(1)), depth + 1)
+            j = int(m.group(1))
+            sub = expand(j, depth + 1) if j < k else None
             return "(" + sub + ")" if sub else m.group(0)
-        return re.sub(r"#(\d{1,2})\b", rep, defs[k])
+        out = re.sub(r"#(\d{1,2})\b", rep, defs[k])
+        if len(out) > MAX_EXPANDED:
+            out = None
+        memo[k] = out
+        return out
 
     q = expand(max(defs))
     return q.strip() if q else None
