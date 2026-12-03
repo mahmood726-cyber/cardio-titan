@@ -10,3 +10,6 @@ Not allowed after seeing results: changing thresholds, prompts, filters, years, 
 
 ## Amendment 1 (2026-12-03, before any pool was built or screened): sources
 User scope: searches run only on PubMed, ClinicalTrials.gov and possibly the WHO trial registry platform (ICTRP); ISRCTN stays an optional minor source. Pre-registration J tests the PubMed arm ONLY (the reviews print PubMed strategies). Registry records (CT.gov, ICTRP, ISRCTN) have no abstracts and are not validated by this test; they need a separate pre-registered test (registry record -> linked publication or registry-only PICO screening) and cross-source de-duplication by NCT/ISRCTN/DOI/PMID. ICTRP has no stable public API (the separate GLP-1 project used browser automation), so it is out of scope for automated validation until a stable access route is confirmed. No claim from J extends to registry records.
+
+## Amendment 2 (2026-12-03, before any pool was built or screened): sources narrowed
+User instruction: sources are PubMed and ClinicalTrials.gov ONLY. The WHO ICTRP and ISRCTN are dropped from scope (supersedes Amendment 1 on those two). The registry arm to validate later is ClinicalTrials.gov alone, with cross-source de-duplication by NCT number, DOI and PMID between PubMed and CT.gov.
