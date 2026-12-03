@@ -255,3 +255,16 @@ Pass bar (recall >= 98% AND share <= 8%): **not met** - recall fails; the share 
 ## Exploratory (post hoc, same pools): structured-field auto-exclusion on top of the both-low rule
 
 On the 465 records a human would read under both-reviewers-low exclusion (real-search + GLP-1 pools, 92 positives): auto-excluding records whose PubMed publication type is review/meta-analysis/editorial/letter/comment/observational/protocol (26 of 373 negatives, 0 of 92 positives) or whose title signals a design paper or secondary report (rationale and design, protocol, post hoc, subgroup, sub-analysis, extension, cost-effectiveness; 97 of 373 negatives, 1 of 92 positives: a sub-analysis cited by a review) cut the human share from 30.0% to 22.2% at recall 98.9% (1 of 92 missed). Rules were written before looking but evaluated on these same pools, so this is exploratory, not a result; it needs its own pre-registration and fresh pools. Not yet tested: grouping reports by NCT number into studies (Cochrane works at study level) and using ClinicalTrials.gov reference types (result / derived / background) to pick the main report.
+
+## Exploratory (development pools, `scripts/35_structured_eval.py`): structured fields and study-level linking
+
+Pools: real-search + GLP-1 (92 positives) and the fresh topic pools (116 positives); 2,467 records, 680 with an NCT number (496 distinct, all found in the ClinicalTrials.gov API). Human share = records read per 100 at 2% prevalence + 0.2% audit, on top of both-reviewers-low exclusion (S0).
+
+| Scheme | real + GLP-1 (missed, share) | fresh topics (missed, share) |
+|---|---|---|
+| S0 both-low exclusion | 0/92, 30.0% | 1/116, 4.1% |
+| S1 + publication-type/title auto-exclude | 1/92, 22.2% | **9/116**, 3.6% |
+| S2 + CT.gov allocation not randomised | 1/92, 21.9% | 10/116, 3.6% |
+| Study-level collapse (one read per NCT group, no S1/S2 rules; approximate) | 0/92, ~23.6% | 1/116, ~3.0% |
+
+Findings: (1) The publication-type/title rule (S1) did NOT generalise: it looked safe on the first pools (1/92) but excluded 8 more positives on the fresh topic pools (reviews do cite post-hoc/extension reports), so it is rejected. (2) The registry allocation flag adds almost nothing (1 of 111 positives with an NCT is not "randomised"; 11 of 569 negatives with an NCT). (3) Collapsing records that share an NCT number into one study read costs no recall (a study counts as found if any of its reports is read) and cuts reads by about 21-26%; only 27% of records carry an NCT, so better linking (CT.gov linked-publication lists, DOI, trial acronyms in titles) could cut more. The collapse share is approximate (reads ratio applied to the share). All of this was seen on development pools and needs a fresh pre-registered test. ClinicalTrials.gov reference types are not a main-report marker (LEADER lists six 'RESULT' papers).
