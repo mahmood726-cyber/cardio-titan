@@ -1,0 +1,80 @@
+"""Targeted mining of recent open-access cardiology meta-analyses on named topics (Europe PMC -> PMC full text).
+Keeps reviews with >= 5 table-verified (extract_strict) PubMed-tagged trials; has_query marks an extractable printed PubMed strategy. Output: data/processed/pmc_reviews_topics.json
+(same record shape as pmc_reviews.json; script 29 reads it). Usage: python scripts/33_mine_topic_metas.py [--per-topic 40] [--from-year 2020]"""
+import argparse, io, json, sys, time
+from pathlib import Path
+
+import requests
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8", errors="replace")
+from cardiotitan.pmc import extract_strict  # noqa: E402
+from cardiotitan.searchstr import extract_pubmed_query  # noqa: E402
+
+EP = "https://www.ebi.ac.uk/europepmc/webservices/rest/"
+TOPICS = {
+    "sglt2_hf": '(TITLE:"SGLT2" OR TITLE:"sodium-glucose" OR TITLE:gliflozin OR TITLE:dapagliflozin OR TITLE:empagliflozin) AND (TITLE:"heart failure" OR TITLE:"cardiovascular" OR TITLE:cardiac)',
+    "pcsk9_lipid": '(TITLE:PCSK9 OR TITLE:evolocumab OR TITLE:alirocumab OR TITLE:inclisiran OR TITLE:bempedoic OR TITLE:"LDL")',
+    "colchicine": '(TITLE:colchicine)',
+    "tavi": '(TITLE:TAVI OR TITLE:TAVR OR TITLE:"transcatheter aortic")',
+}
+
+
+def get(url, params=None, tries=3):
+    for k in range(tries):
+        try:
+            r = requests.get(url, params=params, timeout=30)
+            if r.status_code == 404:
+                return None
+            if r.status_code in (429, 500, 502, 503, 504):
+                raise RuntimeError(r.status_code)
+            r.raise_for_status()
+            return r
+        except Exception:
+            if k == tries - 1:
+                return None
+            time.sleep(min(2 ** k, 20))
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--per-topic", type=int, default=40)
+    ap.add_argument("--from-year", type=int, default=2020)
+    a = ap.parse_args()
+    raw = ROOT / "data/raw/pmc"; raw.mkdir(parents=True, exist_ok=True)
+    out, seen = [], set()
+    for topic, q in TOPICS.items():
+        full = (f'(OPEN_ACCESS:y) AND (TITLE:"meta-analysis" OR TITLE:"systematic review" OR TITLE:"network meta") AND {q} '
+                f'AND PUB_YEAR:[{a.from_year} TO 2026] AND SRC:MED NOT TITLE:protocol NOT TITLE:observational')
+        r = get(EP + "search", dict(query=full, format="json", pageSize=a.per_topic, resultType="core"))
+        res = r.json()["resultList"]["result"] if r is not None else []
+        print(f"{topic}: {len(res)} candidates", flush=True)
+        for c in res:
+            rid = c.get("pmcid")
+            if not rid or not c.get("pmid") or rid in seen:
+                continue
+            seen.add(rid)
+            f = raw / f"{rid}.xml"
+            if f.exists():
+                xml = f.read_text(encoding="utf-8")
+            else:
+                rr = get(EP + f"{rid}/fullTextXML"); xml = rr.text if rr is not None else ""
+                if len(xml) > 200:
+                    f.write_text(xml, encoding="utf-8")
+                time.sleep(0.2)
+            if len(xml) < 200:
+                continue
+            ex = extract_strict(xml); qq = extract_pubmed_query(xml)
+            ok = len(ex["pmids"]) >= 5
+            print(f"  {rid} {c.get('pubYear')} strict={len(ex['pmids'])} query={'yes' if qq else 'no'} {c['title'][:70]}")
+            if ok:
+                mesh = [m["descriptorName"] for m in c.get("meshHeadingList", {}).get("meshHeading", [])]
+                out.append(dict(review_id=rid, review_pmid=c["pmid"], review_title=c["title"], review_abstract=c.get("abstractText", ""), review_mesh=mesh,
+                                review_year=c.get("pubYear", ""), pmids=ex["pmids"], basis="table", n_refs=0, topic=topic, has_query=qq is not None))
+    (ROOT / "data/processed/pmc_reviews_topics.json").write_text(json.dumps(out), encoding="utf-8")
+    print("kept", len(out), {t: sum(o["topic"] == t for o in out) for t in TOPICS})
+
+
+if __name__ == "__main__":
+    main()

@@ -32,7 +32,7 @@ def main():
         for f in glob.glob(str(Path(d) / "key_DO_NOT_READ.csv")):
             used |= set(pd.read_csv(f).rid)
     meta = {}
-    for fn in ("pmc_reviews.json", "pmc_reviews_wide.json"):
+    for fn in ("pmc_reviews.json", "pmc_reviews_wide.json", "pmc_reviews_topics.json"):
         for r in json.loads((ROOT / "data/processed" / fn).read_text(encoding="utf-8")):
             meta.setdefault(r["review_id"], r)
     cache = pubmed.Cache(ROOT / "data/raw" / pubmed.CACHE_FILE)
