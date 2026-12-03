@@ -189,3 +189,14 @@ The 18 positives scored < 25 across the realistic runs (11 from PMC characterist
 | Human vs AI reader | agreed on 17 of 18 |
 
 Two recall figures follow and should not be mixed: against the review authors' own inclusion list recall is ~98.5% at score < 25 (11/752 missed); against the reader's eligibility judgement from the abstract it is ~99.9% (1/752 missed). The gap is trials the authors included for reasons not visible in the abstract, or label error (Cochrane resolver errors were already known for CD005566), or criteria text truncated to 1,800 characters in the sheet. One reader, 18 trials: this supports but does not prove 99% recall, and says nothing about specificity (the 70 high-scored "negatives" are adjudicated separately). The first export of all-Y answers and the AI reader's answers are local-only (outputs/ is gitignored).
+
+## External test on the GLP-1 CVOT project's own MEDLINE search (pre-registration F, `docs/llm_glp1_preregistration.md`)
+
+Pool: the 403 unique records of the separate glp1-cvot-repro project's Ovid MEDLINE search (2026-11-27). Positives: 9 primary reports of its pooled trials that have a PMID in its inputs file (ELIXA, LEADER, SUSTAIN-6, EXSCEL, HARMONY, REWIND, PIONEER-6, AMPLITUDE-O, FLOW); SOUL and SURPASS-CVOT have no PMID there and are unlabelled. Criteria text = that project's own PICO and eligibility rules, fixed before screening. Frozen v1 prompt, one Sonnet reader, thresholds fixed in advance. No distinct-reason or bulk-score problems (all 403 reasons distinct).
+
+| Exclude if score < | Positives missed | Recall (95% Wilson) | Records passed (human reads) | Specificity |
+|---|---|---|---|---|
+| 25 | 0 / 9 | 100% (70-100%) | 130 / 403 | 69.3% |
+| 20 | 0 / 9 | 100% (70-100%) | 145 / 403 | 65.5% |
+
+Lowest positive score: FLOW 70 (a kidney trial with MACE secondary); the other eight scored 95-97. Reading 130 records is about 43 min at 20 s per record. Specificity is lower than on the authors' searches because this pool is topical: most negatives are secondary analyses, post-hoc reports and design papers of the same trials, which the screener passes to full text by design (and unlabelled eligible reports count as negatives). Limits: only 9 positives (a 9/9 result cannot support a 99% lower bound), one review, the search was written after the trials were known (this tests the screener, not the search), one reader. It is consistent with, and does not add much beyond, the pooled results above.
