@@ -240,3 +240,14 @@ Pools: 7 real-search reviews + the GLP-1 MEDLINE search (1,407 records, 92 table
 | **Two reviewers + adjudicator (pre-registered)** | **3 / 92** | **96.7% (95% CI 90.8-98.9%)** | **5.6%** |
 
 Pre-registered pass bar: recall >= 98% AND human share <= 8%. Share passed; **recall failed (96.7%)**, so the scheme did not pass, and the user's 3% target was not met (5.6%). The 3 adjudicator misses (PMIDs 34711976 [A 35, B 90], 39921932 [A 22, B 50], 34184544 [A 30, B 45]) were all disputed positives the adjudicator excluded; one had reviewer B at 90. Deviation to report: one adjudicator reader applied one review's own broader design criteria (observational accepted) instead of the prompt's randomised-only wording on two batches. Not run post hoc (would need a new pre-registration and fresh pools): routing disputed records with B >= 70 to humans, or treating adjudicator uncertainty as human.
+
+## Rule v2 on fresh pools (pre-registration I, `docs/llm_dual2_preregistration.md`): result
+
+Fresh pools = the 10 topic meta-analysis pools of run G (1,060 records, 116 positives; broad topical pools, easier than real searches). Reviewer B and the adjudicator blind, rule v2 as pre-registered (disputed with max(A,B) >= 70 -> human; other disputed -> adjudicator).
+
+| | Missed | Recall (95% Wilson) | Human share (2% prevalence + 0.2% audit) |
+|---|---|---|---|
+| **Rule v2 (pre-registered)** | **7 / 116** | **93.97% (88.1-97.0%)** | **2.6%** |
+| Post hoc: rule v2 on the earlier real-search + GLP-1 pools | 2 / 92 | 97.8% (92.4-99.4%) | 15.4% |
+
+Pass bar (recall >= 98% AND share <= 8%): **not met** - recall fails; the share (2.6%) meets even the user's 3% target on these easy pools, but with recall 94% that is not a usable result. Six of the seven misses were disputed positives the adjudicator excluded (it excluded 6 of 12 disputed positives); one was excluded by both reviewers (A 15, B 24). The adjudicator stage is the failing component in both experiments (3/9 then 6/12 disputed positives wrongly excluded). Deviations to report: two reviewer-B readers saw abstracts truncated to ~800-1,700 characters and part of the criteria text in some batches instead of full text. Conclusion: no AI-only adjudication of disputed records; the safe configuration found is both-reviewers-low exclusion with everything else to a human: recall 100% (0/92) on real-search + GLP-1 pools at ~30% human share, and 99.1% (1/116) on the fresh broad pools at about 4% human share (post hoc computation from the same scores). The 3% target is reachable only on easy broad pools, not on real searches.
