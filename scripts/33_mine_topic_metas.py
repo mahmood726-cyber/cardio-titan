@@ -30,6 +30,17 @@ BROAD = {
 }
 
 
+DRUGS = {   # first marketed 2011 or later (pre-registration K, amendment 1); queried by TITLE only
+    "doac": '(TITLE:apixaban OR TITLE:rivaroxaban OR TITLE:edoxaban OR TITLE:dabigatran OR TITLE:DOAC OR TITLE:NOAC OR TITLE:"direct oral anticoagulant")',
+    "antiplatelet_new": '(TITLE:ticagrelor OR TITLE:cangrelor OR TITLE:vorapaxar)',
+    "hf_drugs": '(TITLE:sacubitril OR TITLE:ARNI OR TITLE:vericiguat OR TITLE:omecamtiv OR TITLE:mavacamten OR TITLE:finerenone)',
+    "sglt2": '(TITLE:SGLT2 OR TITLE:"SGLT-2" OR TITLE:gliflozin OR TITLE:dapagliflozin OR TITLE:empagliflozin OR TITLE:canagliflozin OR TITLE:sotagliflozin)',
+    "glp1": '(TITLE:semaglutide OR TITLE:dulaglutide OR TITLE:tirzepatide OR TITLE:"GLP-1")',
+    "lipid_new": '(TITLE:evolocumab OR TITLE:alirocumab OR TITLE:inclisiran OR TITLE:"bempedoic" OR TITLE:PCSK9 OR TITLE:"icosapent")',
+    "other_new": '(TITLE:tafamidis OR TITLE:patiromer OR TITLE:"zirconium" OR TITLE:macitentan OR TITLE:riociguat OR TITLE:selexipag OR TITLE:sotatercept OR TITLE:andexanet OR TITLE:idarucizumab)',
+}
+
+
 def get(url, params=None, tries=3):
     for k in range(tries):
         try:
@@ -50,11 +61,15 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--per-topic", type=int, default=40)
     ap.add_argument("--from-year", type=int, default=2020)
+    ap.add_argument("--any-query", action="store_true", help="with --broad: keep reviews even without an extractable printed strategy; writes pmc_reviews_topics3.json")
+    ap.add_argument("--drugs", action="store_true", help="drug-name topics (first marketed 2011+); keeps reviews without a printed strategy; writes pmc_reviews_topics3.json")
     ap.add_argument("--broad", action="store_true", help="broad cardiology topic list; keeps only reviews with an extractable printed PubMed strategy; writes pmc_reviews_topics2.json")
     a = ap.parse_args()
     raw = ROOT / "data/raw/pmc"; raw.mkdir(parents=True, exist_ok=True)
     out, seen = [], set()
-    topics = BROAD if a.broad else TOPICS
+    if a.drugs:
+        a.broad = a.any_query = True
+    topics = DRUGS if a.drugs else (BROAD if a.broad else TOPICS)
     for topic, q in topics.items():
         full = (f'(OPEN_ACCESS:y) AND (TITLE:"meta-analysis" OR TITLE:"systematic review" OR TITLE:"network meta") AND {q} '
                 f'AND PUB_YEAR:[{a.from_year} TO 2026] AND SRC:MED NOT TITLE:protocol NOT TITLE:observational')
@@ -77,13 +92,13 @@ def main():
             if len(xml) < 200:
                 continue
             ex = extract_strict(xml); qq = extract_pubmed_query(xml)
-            ok = len(ex["pmids"]) >= 5 and (qq is not None or not a.broad)
+            ok = len(ex["pmids"]) >= 5 and (qq is not None or not a.broad or a.any_query)
             print(f"  {rid} {c.get('pubYear')} strict={len(ex['pmids'])} query={'yes' if qq else 'no'} {c['title'][:70]}")
             if ok:
                 mesh = [m["descriptorName"] for m in c.get("meshHeadingList", {}).get("meshHeading", [])]
                 out.append(dict(review_id=rid, review_pmid=c["pmid"], review_title=c["title"], review_abstract=c.get("abstractText", ""), review_mesh=mesh,
                                 review_year=c.get("pubYear", ""), pmids=ex["pmids"], basis="table", n_refs=0, topic=topic, has_query=qq is not None))
-    (ROOT / "data/processed" / ("pmc_reviews_topics2.json" if a.broad else "pmc_reviews_topics.json")).write_text(json.dumps(out), encoding="utf-8")
+    (ROOT / "data/processed" / (("pmc_reviews_topics3.json" if a.any_query else "pmc_reviews_topics2.json") if a.broad else "pmc_reviews_topics.json")).write_text(json.dumps(out), encoding="utf-8")
     print("kept", len(out), {t: sum(o["topic"] == t for o in out) for t in topics})
 
 
