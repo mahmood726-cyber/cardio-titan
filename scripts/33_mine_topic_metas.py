@@ -21,6 +21,15 @@ TOPICS = {
 }
 
 
+BROAD = {
+    "hf": '(TITLE:"heart failure")', "af": '(TITLE:"atrial fibrillation")', "htn": '(TITLE:hypertension OR TITLE:"blood pressure")',
+    "acs_mi": '(TITLE:"myocardial infarction" OR TITLE:"acute coronary syndrome")', "pci": '(TITLE:"percutaneous coronary" OR TITLE:stent OR TITLE:PCI)',
+    "cabg_surg": '(TITLE:"cardiac surgery" OR TITLE:CABG OR TITLE:"coronary artery bypass")', "anticoag": '(TITLE:anticoagulant OR TITLE:DOAC OR TITLE:apixaban OR TITLE:rivaroxaban OR TITLE:antiplatelet)',
+    "lipid": '(TITLE:statin OR TITLE:ezetimibe OR TITLE:cholesterol)', "dm_cv": '(TITLE:"cardiovascular outcomes" OR TITLE:"cardiovascular events")',
+    "ablation_dev": '(TITLE:ablation OR TITLE:defibrillator OR TITLE:"cardiac resynchronization" OR TITLE:pacing)', "cardiomyopathy_ph": '(TITLE:cardiomyopathy OR TITLE:"pulmonary hypertension" OR TITLE:"cardiac arrest")',
+}
+
+
 def get(url, params=None, tries=3):
     for k in range(tries):
         try:
@@ -41,10 +50,12 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--per-topic", type=int, default=40)
     ap.add_argument("--from-year", type=int, default=2020)
+    ap.add_argument("--broad", action="store_true", help="broad cardiology topic list; keeps only reviews with an extractable printed PubMed strategy; writes pmc_reviews_topics2.json")
     a = ap.parse_args()
     raw = ROOT / "data/raw/pmc"; raw.mkdir(parents=True, exist_ok=True)
     out, seen = [], set()
-    for topic, q in TOPICS.items():
+    topics = BROAD if a.broad else TOPICS
+    for topic, q in topics.items():
         full = (f'(OPEN_ACCESS:y) AND (TITLE:"meta-analysis" OR TITLE:"systematic review" OR TITLE:"network meta") AND {q} '
                 f'AND PUB_YEAR:[{a.from_year} TO 2026] AND SRC:MED NOT TITLE:protocol NOT TITLE:observational')
         r = get(EP + "search", dict(query=full, format="json", pageSize=a.per_topic, resultType="core"))
@@ -66,14 +77,14 @@ def main():
             if len(xml) < 200:
                 continue
             ex = extract_strict(xml); qq = extract_pubmed_query(xml)
-            ok = len(ex["pmids"]) >= 5
+            ok = len(ex["pmids"]) >= 5 and (qq is not None or not a.broad)
             print(f"  {rid} {c.get('pubYear')} strict={len(ex['pmids'])} query={'yes' if qq else 'no'} {c['title'][:70]}")
             if ok:
                 mesh = [m["descriptorName"] for m in c.get("meshHeadingList", {}).get("meshHeading", [])]
                 out.append(dict(review_id=rid, review_pmid=c["pmid"], review_title=c["title"], review_abstract=c.get("abstractText", ""), review_mesh=mesh,
                                 review_year=c.get("pubYear", ""), pmids=ex["pmids"], basis="table", n_refs=0, topic=topic, has_query=qq is not None))
-    (ROOT / "data/processed/pmc_reviews_topics.json").write_text(json.dumps(out), encoding="utf-8")
-    print("kept", len(out), {t: sum(o["topic"] == t for o in out) for t in TOPICS})
+    (ROOT / "data/processed" / ("pmc_reviews_topics2.json" if a.broad else "pmc_reviews_topics.json")).write_text(json.dumps(out), encoding="utf-8")
+    print("kept", len(out), {t: sum(o["topic"] == t for o in out) for t in topics})
 
 
 if __name__ == "__main__":

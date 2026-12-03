@@ -18,8 +18,15 @@ NOT_PRIMARY = {"Meta-Analysis", "Systematic Review", "Review", "Editorial", "Com
                "Retracted Publication", "Practice Guideline", "Guideline", "Case Reports"}
 
 
+RCT_FILTER = ("(randomized controlled trial[pt] OR controlled clinical trial[pt] OR randomized[tiab] OR placebo[tiab] OR drug therapy[sh] OR randomly[tiab] "
+              "OR trial[tiab] OR groups[tiab]) NOT (animals[mh] NOT humans[mh])")      # Cochrane Handbook ch. 4, sensitivity-maximising (2008 revision)
+
+
 def main():
     ap = argparse.ArgumentParser()
+    ap.add_argument("--min-year", type=int, default=None, help="positives and search restricted to publication year >= this (pre-registration J: 2016)")
+    ap.add_argument("--rct-filter", action="store_true", help="AND the Cochrane sensitivity-maximising RCT filter onto each review's own strategy")
+    ap.add_argument("--only", nargs="*", default=None, help="restrict to these review ids")
     ap.add_argument("--cap", type=int, default=150)
     ap.add_argument("--max-reviews", type=int, default=12)
     ap.add_argument("--seed", type=int, default=0)
@@ -32,7 +39,7 @@ def main():
         for f in glob.glob(str(Path(d) / "key_DO_NOT_READ.csv")):
             used |= set(pd.read_csv(f).rid)
     meta = {}
-    for fn in ("pmc_reviews.json", "pmc_reviews_wide.json", "pmc_reviews_topics.json"):
+    for fn in ("pmc_reviews.json", "pmc_reviews_wide.json", "pmc_reviews_topics.json", "pmc_reviews_topics2.json"):
         for r in json.loads((ROOT / "data/processed" / fn).read_text(encoding="utf-8")):
             meta.setdefault(r["review_id"], r)
     cache = pubmed.Cache(ROOT / "data/raw" / pubmed.CACHE_FILE)
@@ -48,12 +55,16 @@ def main():
         if q is None or len(pos_all) < 5:
             continue
         recs = pubmed.fetch_records(pos_all, cache)
-        pos = [p for p in pos_all if p in recs and (set(recs[p]["ptypes"]) & TRIAL) and not (set(recs[p]["ptypes"]) & NOT_PRIMARY)]
+        pos = [p for p in pos_all if p in recs and (set(recs[p]["ptypes"]) & TRIAL) and not (set(recs[p]["ptypes"]) & NOT_PRIMARY)
+               and (a.min_year is None or (str(recs[p]["year"]).isdigit() and int(recs[p]["year"]) >= a.min_year))]
         if len(pos) < 5:
+            continue
+        if a.only and rid not in a.only:
             continue
         yrs = [int(recs[p]["year"]) for p in pos if str(recs[p]["year"]).isdigit()]
         try:
-            v = pubmed.cached_search(q, cache, maxdate=str((max(yrs) if yrs else 2026) + 1), cap=9999)
+            v = pubmed.cached_search(f"({q}) AND ({RCT_FILTER})" if a.rct_filter else q, cache, mindate=(f"{a.min_year}/01/01" if a.min_year else None),
+                                     maxdate=str((max(yrs) if yrs else 2026) + 1), cap=9999)
         except pubmed.PubMedError as e:
             surv.append(dict(review_id=rid, status=f"search error {str(e)[:40]}")); continue
         hits = set(v["ids"]); rec_ = len(hits & set(pos)) / len(pos)
@@ -72,9 +83,11 @@ def main():
     for rid in pick.review_id:
         r = meta[rid]; xml = (ROOT / "data/raw/pmc" / f"{rid}.xml").read_text(encoding="utf-8")
         q = extract_pubmed_query(xml); pos_all = extract_strict(xml)["pmids"]; recs = pubmed.fetch_records(pos_all, cache)
-        pos = [p for p in pos_all if p in recs and (set(recs[p]["ptypes"]) & TRIAL) and not (set(recs[p]["ptypes"]) & NOT_PRIMARY)]
+        pos = [p for p in pos_all if p in recs and (set(recs[p]["ptypes"]) & TRIAL) and not (set(recs[p]["ptypes"]) & NOT_PRIMARY)
+               and (a.min_year is None or (str(recs[p]["year"]).isdigit() and int(recs[p]["year"]) >= a.min_year))]
         yrs = [int(recs[p]["year"]) for p in pos if str(recs[p]["year"]).isdigit()]
-        v = pubmed.cached_search(q, cache, maxdate=str((max(yrs) if yrs else 2026) + 1), cap=9999)
+        v = pubmed.cached_search(f"({q}) AND ({RCT_FILTER})" if a.rct_filter else q, cache, mindate=(f"{a.min_year}/01/01" if a.min_year else None),
+                                 maxdate=str((max(yrs) if yrs else 2026) + 1), cap=9999)
         hits = [h for h in v["ids"] if h not in set(pos_all)]
         retrieved_pos = [p for p in pos if p in set(v["ids"])][:40]
         k = max(0, a.cap - len(retrieved_pos))
