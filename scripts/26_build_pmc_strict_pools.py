@@ -30,20 +30,21 @@ def main():
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--exclude-dirs", nargs="*", default=[])
     ap.add_argument("--out", required=True)
+    ap.add_argument("--only", nargs="*", default=None, help="restrict to these review ids")
     a = ap.parse_args()
     used = set()
     for d in a.exclude_dirs:
         for f in glob.glob(str(Path(d) / "key_DO_NOT_READ.csv")):
             used |= set(pd.read_csv(f).rid)
     meta = {}
-    for fn in ("pmc_reviews.json", "pmc_reviews_wide.json"):
+    for fn in ("pmc_reviews.json", "pmc_reviews_wide.json", "pmc_reviews_topics.json"):
         for r in json.loads((ROOT / "data/processed" / fn).read_text(encoding="utf-8")):
             meta.setdefault(r["review_id"], r)
     cache = pubmed.Cache(ROOT / "data/raw" / pubmed.CACHE_FILE)
     cand = []
     for rid, r in sorted(meta.items()):
         xp = ROOT / "data/raw/pmc" / f"{rid}.xml"
-        if rid in used or not xp.exists():
+        if rid in used or not xp.exists() or (a.only and rid not in a.only):
             continue
         st = extract_strict(xp.read_text(encoding="utf-8"))["pmids"]
         if len(st) >= MIN_POS:
