@@ -211,3 +211,19 @@ Reviews (2024-2026, open access, positives from characteristics tables verified 
 | 20 | 1 / 116 | 99.1% (95.3-99.8%) | 128 / 1,060 | 98.6% |
 
 The single miss (score 15) is PMID 32245746, dapagliflozin and left-ventricular remodelling, cited by the SGLT2/finerenone/RAS network meta-analysis PMC13219348; the screener read it as outside that review's population. Next-lowest positives scored 30-45. Specificity is optimistic: these are broad topical pools (none of the reviews printed an extractable PubMed strategy), so do not use it to size human workload. Adding these 116 to the earlier 752 PMC-verified positives gives roughly 98.6% recall at < 25 (12/868 missed) and 99.1% at < 20 (8/868), unchanged in substance. A 99% lower confidence bound is still not demonstrated.
+
+## Human share versus recall (all runs pooled; target stated by the user: at most 3% of the work left to humans)
+
+877 PMC-table-verified positive rows over 10,233 scored records (sealed, fresh, pmc_strict, real-search, GLP-1, topic runs); the "realistic" columns use only the authors' real searches and the GLP-1 search (92 positives, 1,315 negatives). Human share = records at or above the threshold per 100 screened, at 2% prevalence (human reading everything the screener passes).
+
+| Exclude if score < | Recall, all runs | Recall, realistic | Human share (realistic) |
+|---|---|---|---|
+| 20 | 99.1% | 100% (0/92) | 25.0% |
+| 25 | 98.6% | 98.9% | 21.7% |
+| 30 | 98.4% | 98.9% | 17.9% |
+| 35 | 97.5% | 97.8% | 15.1% |
+| 50 | 90.8% | 94.6% | 8.2% |
+| 70 | 79.5% | 90.2% | 3.8% |
+| 80 | 73.2% | 85.9% | 2.9% |
+
+Reading: with one AI score and a human reading everything above a cut, a 3% human share costs 14-27% recall; ~99% recall needs a 20-25% share. The 3% target is not met by this design; closing the gap needs the 25-70 score band (about 18% of records, holding ~20% of the includes) to be resolved without a human, which has NOT been tested. Filter check: all 707 distinct positive PMIDs are retrieved by the Cochrane sensitivity-maximising MEDLINE RCT filter (with NOT animals-only), but positives were selected as PubMed-tagged trials, so this is circular and not a sensitivity estimate (published sensitivity ~0.96, Cochrane Handbook ch. 4; JMLA 2020).
