@@ -293,3 +293,10 @@ Using ClinicalTrials.gov's own reference list for each linked NCT (type RESULT /
 - Safety value: the both-low rule misses 1 positive; it carries no prior, so 0 rescued. Cost 11 extra reads (0.45%). Verdict by pre-set bars: NOT useful as a safety net.
 - Combined (both-low + prior rescue + one read per validated NCT): 475 reads = 19.3% of records, recall 0.9952 (CI 0.973-0.999), 1 miss in 208.
 - Reading: the prior is a strong ranking signal (6x enrichment) but did not rescue the one miss. Not a route to 3% human share; 99% lower bound still not shown.
+
+## N. ClinicalTrials.gov as a screening source (pre-registration N; development pools; run 2026-12-04)
+- Filters written blind from criteria only (16 reviews; sha256 b9a16cc6fa5a9ee0 prefix), applied to the local universe (34,515 randomized cardiology registrations), steps 2-3 only (reviewer R not run: bar already failed).
+- Registered-recall at retrieval: 69/96 validated included NCTs = 0.719 (Wilson CI 0.622-0.799). Pre-set bar >=0.95 for a screening source: NOT met -> registry is an ADJUNCT only.
+- Misses: 25 distinct NCTs; 16 are not in the local universe at all (its cardiology-ancestor filter), 9 are in it but the AI filter missed them (device/procedure/behavioural types mostly). So ~81% of truth is even present locally.
+- Candidates per review 27-481 (median ~85-100); workload bar not evaluated. Only registered trials count; ~30% of records link.
+- Reading: the registry cannot replace the PubMed search. It is useful for per-trial context (registry reviewer C, one read per trial), not as a source.
