@@ -19,12 +19,17 @@ def wilson(k, n, z=1.96):
     p = k / n; d = 1 + z*z/n; c = (p + z*z/(2*n))/d; h = z*math.sqrt(p*(1-p)/n + z*z/(4*n*n))/d
     return round(c-h, 3), round(c+h, 3)
 
-def main(aact):
+def main(aact, v2=False):
     D = Path(aact)
     st = pd.read_csv(D / "studies.txt", sep="|", dtype=str, usecols=["nct_id", "brief_title", "official_title", "acronym", "study_type", "start_date", "enrollment"], low_memory=False)
     st = st[st.study_type == "INTERVENTIONAL"].reset_index(drop=True)
     iv = pd.read_csv(D / "interventions.txt", sep="|", dtype=str, usecols=["nct_id", "name"], low_memory=False).dropna().groupby("nct_id").name.apply(" ".join)
-    st["txt"] = (st.brief_title.fillna("") + " " + st.official_title.fillna("") + " " + st.acronym.fillna("") + " " + st.nct_id.map(iv).fillna("")).str.lower()
+    if v2:
+        cd = pd.read_csv(D / "conditions.txt", sep="|", dtype=str, usecols=["nct_id", "name"], low_memory=False).dropna().groupby("nct_id").name.apply(" ".join)
+        st["cond"] = st.nct_id.map(cd).fillna("")
+    else:
+        st["cond"] = ""
+    st["txt"] = (st.cond + " " + st.brief_title.fillna("") + " " + st.official_title.fillna("") + " " + st.acronym.fillna("") + " " + st.nct_id.map(iv).fillna("")).str.lower()
     st["yr"] = pd.to_numeric(st.start_date.str[:4], errors="coerce"); st["enr"] = pd.to_numeric(st.enrollment, errors="coerce")
     d = pd.read_pickle(ROOT / "outputs/structured_eval2.pkl"); d["pmid"] = d.pmid.astype(str); d = d.drop_duplicates("pmid").reset_index(drop=True)
     c = sqlite3.connect(ROOT / "data/raw/pubmed_cache_v2.sqlite"); c2 = sqlite3.connect(ROOT / "data/raw/pubmed_cache.sqlite"); ab = {}
@@ -42,14 +47,14 @@ def main(aact):
         sc = r.data.copy(); ix = r.indices
         ok = np.ones(len(ix), bool) if np.isnan(py) else (yr[ix] <= py) & (yr[ix] >= py - 15)
         if n: sc = sc + 0.3 * (np.abs(enr[ix] - n) / n <= 0.10)
-        sc = np.where(ok, sc, -1); o = np.argsort(-sc)[:5]
+        sc = np.where(ok, sc, -1); o = np.argsort(-sc)[:(10 if v2 else 5)]
         out.append([(ids[ix[j]], float(sc[j])) for j in o if sc[j] > 0])
     d["cands"] = out
-    (ROOT / "outputs/linkage").mkdir(parents=True, exist_ok=True); d.to_pickle(ROOT / "outputs/linkage/candidates.pkl")
+    (ROOT / "outputs/linkage").mkdir(parents=True, exist_ok=True); d.to_pickle(ROOT / "outputs/linkage" / ("candidates_v2.pkl" if v2 else "candidates.pkl"))
     g = d[d.valid.fillna(False).astype(bool)]; hit = sum(t in [x[0] for x in cs] for t, cs in zip(g.nct2, g.cands))
-    print(f"gold pairs {len(g)}; true NCT in top-5: {hit}/{len(g)} = {hit/len(g):.3f} CI {wilson(hit, len(g))}")
+    print(f"gold pairs {len(g)}; true NCT in top-{10 if v2 else 5}: {hit}/{len(g)} = {hit/len(g):.3f} CI {wilson(hit, len(g))}")
 
 if __name__ == "__main__":
-    ap = argparse.ArgumentParser(); ap.add_argument("--aact", default=os.environ.get("AACT_TSV_DIR")); a = ap.parse_args()
+    ap = argparse.ArgumentParser(); ap.add_argument("--aact", default=os.environ.get("AACT_TSV_DIR")); ap.add_argument("--v2", action="store_true"); a = ap.parse_args()
     if not a.aact: sys.exit("give --aact DIR or set AACT_TSV_DIR")
-    main(a.aact)
+    main(a.aact, a.v2)
