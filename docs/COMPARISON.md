@@ -300,3 +300,8 @@ Using ClinicalTrials.gov's own reference list for each linked NCT (type RESULT /
 - Misses: 25 distinct NCTs; 16 are not in the local universe at all (its cardiology-ancestor filter), 9 are in it but the AI filter missed them (device/procedure/behavioural types mostly). So ~81% of truth is even present locally.
 - Candidates per review 27-481 (median ~85-100); workload bar not evaluated. Only registered trials count; ~30% of records link.
 - Reading: the registry cannot replace the PubMed search. It is useful for per-trial context (registry reviewer C, one read per trial), not as a source.
+
+## O. Raising NCT link coverage with a local AACT snapshot (exploratory, 2026-12-04)
+- Local AACT 2026-08-30 (study_references, studies). Linking our 2,364 PMIDs through RESULT/DERIVED references: 623 linked vs 611 already validated -> no real gain; reference lists are exhausted. Includes linked 93/176 (53%), non-includes 532/2192 (24%).
+- Content matching (TF-IDF of PubMed title vs registry brief/official title/acronym, 458,526 interventional studies), checked on the 611 known pairs: top-1 correct 27%; true NCT in top-20 only 53%; precision at similarity >=0.7 is 78% (8% of pairs). Title-only matching is NOT safe for linking.
+- Next (needs pre-registration): abstract-derived fields (sample size, drugs, sponsor, dates) to generate and verify candidates; accept only verified links.
