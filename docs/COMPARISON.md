@@ -305,3 +305,10 @@ Using ClinicalTrials.gov's own reference list for each linked NCT (type RESULT /
 - Local AACT 2026-08-30 (study_references, studies). Linking our 2,364 PMIDs through RESULT/DERIVED references: 623 linked vs 611 already validated -> no real gain; reference lists are exhausted. Includes linked 93/176 (53%), non-includes 532/2192 (24%).
 - Content matching (TF-IDF of PubMed title vs registry brief/official title/acronym, 458,526 interventional studies), checked on the 611 known pairs: top-1 correct 27%; true NCT in top-20 only 53%; precision at similarity >=0.7 is 78% (8% of pairs). Title-only matching is NOT safe for linking.
 - Next (needs pre-registration): abstract-derived fields (sample size, drugs, sponsor, dates) to generate and verify candidates; accept only verified links.
+
+## P. Content-based NCT linkage with AI verification (pre-registration O; development pools; 2026-12-04)
+- Candidate generator (abstract+title TF-IDF vs registry title/interventions, sample-size match, year window; top-5): true NCT in top-5 for 347/611 gold pairs = 0.568 (CI 0.528-0.607).
+- Blind verifier, 120 gold records (60 true NCT present, 60 absent): present: 57/60 correct (0.95, CI 0.863-0.983), 1 wrong link, 2 none. Absent: 2/60 false accepts (0.033, CI 0.009-0.114).
+- Pre-set bar (a) false-accept <= 1/60: NOT met (2/60). By rule (c), content linking is REJECTED and not applied to the 1,709 unlinked records. Bar (b) coverage >=0.60 on present: met (0.95).
+- Reading: the verifier is accurate when the right trial is offered, but accepts a wrong trial about 1 time in 30 when it is not, and the generator offers the true trial only 57% of the time, so the usable gain is at most ~half of the unlinked includes. Verifier reasons were generic (self-reported), a further reason for caution.
+- Bars were not changed after the run. A stricter two-verifier agreement rule could be tested as a NEW pre-registration on fresh gold pairs.
