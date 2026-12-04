@@ -348,3 +348,21 @@ Recall: 152/155 = 0.981; one-sided 95% lower bound 0.951 (Clopper-Pearson). Bar 
 Human share (rule applied to the pools): pool share 50.2% of records; non-include reads 33.0% of the pool. Extrapolated to each real search (negative pass rate x non-cited hits): 19,329 hits -> ~6,195 reads = 32.1% share; non-include reads 31.3% of hits; ~41 reads per include. By review the non-include share ranges 7.7% (SGLT2 functional capacity) to 81% (finerenone vs SGLT2 NMA). Target (non-include reads 3-5%): NOT MET on 13 of 14 reviews.
 Reading: the frozen both-low rule is much weaker on these fresh reviews than on the earlier development pools (5-24%): the fresh reviews are broad (adverse-effect, biomarker, regimen-duration questions) so many retrieved trials are on-topic for the screeners but not cited. Negatives include eligible-but-uncited trials, so non-include reads are an upper bound on true over-reading. Caveats: single model family for searcher/A/B; development of the rule used earlier pools only; 155 includes < 299 needed for a 99% claim.
 Deviations: reviewer A agents read some large single-line inputs in pieces (later batches used one-record-per-line files); one B agent omitted records in two batches and corrected them before the check; pool cap 100 (not 150).
+
+## W. Stronger third reviewer on the borderline band (pre-registration W, FAILED its safety bar)
+
+Pre-registered in `docs/llm_third_reviewer_preregistration.md` before any reviewer-C score existed. Rule W: on kept records with max(A,B) < 60 (186 records, 33 includes), also exclude if an Opus reviewer C scores < 25. Bar 1: zero additional includes lost.
+
+| | Rule U | Rule W |
+|---|---|---|
+| Includes lost | 3 of 155 | 5 of 155 (2 more) |
+| Pool share sent to a human | 50.2% | 34.6% |
+| Real-search share | 32.1% | 15.1% |
+| Real-search non-include share | 31.3% | 14.3% |
+| Reads per include | about 41 | 19.5 |
+
+- Reviewer C excluded 138 of the 186 band records, including 2 includes (PMC12377639 / PMID 37821166 with A 45, B 40, C 20; PMC12642075 / PMID 30565096 with A 8, B 30, C 15).
+- **Bar 1 failed.** Rule W is not adopted. No threshold was tuned afterwards. Recall under W would be 150/155 = 96.8%.
+- The benefit is real but not enough: non-include share falls from 31% to 14%, still far above the 3-5% target. The 80+ score band holds 91 non-includes that no scorer separated.
+- Same model family as A and B; errors may be correlated.
+- Files: `scripts/42_third_reviewer_report.py`, `outputs/w_report.json` (local).
