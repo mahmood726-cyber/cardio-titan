@@ -20,14 +20,23 @@ MIN_RECENT = 5
 DRUG = re.compile(r"apixaban|rivaroxaban|edoxaban|dabigatran|\bDOACs?\b|\bNOACs?\b|direct oral anticoagulant|ticagrelor|cangrelor|vorapaxar|sacubitril|\bARNI\b|vericiguat|omecamtiv|"
                   r"mavacamten|dapagliflozin|empagliflozin|canagliflozin|ertugliflozin|sotagliflozin|SGLT-?2|gliflozin|finerenone|semaglutide|dulaglutide|tirzepatide|GLP-1|"
                   r"evolocumab|alirocumab|inclisiran|bempedoic|evinacumab|PCSK9|icosapent|tafamidis|patiromer|zirconium|macitentan|riociguat|selexipag|sotatercept|andexanet|idarucizumab", re.I)
+DRUG_U = re.compile(r"P2Y12|dual antiplatelet|DAPT|ferric carboxymaltose|derisomaltose|intravenous iron|tolvaptan|treprostinil", re.I)   # pre-registration U, Amendment 1 (added before any fresh review was scored)
 BAD = re.compile(r"observational|cohort|diagnostic|prognos|screening|prediction|machine learning|obesity|weight|body composition|gastrointestinal|tendon|venous|thromboembol|stroke|thrombolysis|cancer|tumou?r|oncolog|covid|pregnan|neonat|real-world|registry|case-control", re.I)
 
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--n", type=int, default=12); ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--in", dest="inp", default="pmc_reviews_topics3.json"); ap.add_argument("--out", default="k_reviews.json")
+    ap.add_argument("--exclude-other-mined", action="store_true", help="pre-registration U: also treat every review in any OTHER data/processed/pmc_reviews*.json, k_reviews.json and outputs/structured_eval2.pkl as used")
     a = ap.parse_args()
-    meta = json.loads((ROOT / "data/processed/pmc_reviews_topics3.json").read_text(encoding="utf-8"))
+    meta = json.loads((ROOT / "data/processed" / a.inp).read_text(encoding="utf-8"))
     used = set()
+    if a.exclude_other_mined:
+        for f in (ROOT / "data/processed").glob("pmc_reviews*.json"):
+            if f.name != a.inp:
+                used |= {r["review_id"] for r in json.loads(f.read_text(encoding="utf-8"))}
+        used |= {r["review_id"] for r in json.loads((ROOT / "data/processed/k_reviews.json").read_text(encoding="utf-8"))}
+        used |= set(pd.read_pickle(ROOT / "outputs/structured_eval2.pkl").rid)
     for f in glob.glob(str(ROOT / "outputs/**/key_DO_NOT_READ.csv"), recursive=True) + glob.glob(str(Path.home() / "AppData/Local/Temp/claude/*/*/scratchpad/*/key_DO_NOT_READ.csv")):
         try:
             used |= set(pd.read_csv(f).rid)
@@ -43,7 +52,7 @@ def main():
         recent = [p for p in trials if str(recs[p]["year"]).isdigit() and int(recs[p]["year"]) >= 2016]
         why = None
         if r["review_id"] in used: why = "used before"
-        elif not DRUG.search(t): why = "title has no post-2010 drug"
+        elif not (DRUG.search(t) or (a.exclude_other_mined and DRUG_U.search(t))): why = "title has no post-2010 drug"
         elif BAD.search(t): why = "title excluded"
         elif len(recent) < MIN_RECENT: why = f"only {len(recent)} recent trials (min {MIN_RECENT})"
         elif len(trials) / len(r["pmids"]) < 0.6: why = "<60% of cited PMIDs are trials"
@@ -55,7 +64,7 @@ def main():
     rng = np.random.default_rng(a.seed)
     pick = [elig[i] for i in rng.permutation(len(elig))[: a.n]]
     print(f"eligible {len(elig)} -> selected {len(pick)}: {[p['review_id'] for p in pick]}")
-    (ROOT / "data/processed/k_reviews.json").write_text(json.dumps(pick), encoding="utf-8")
+    (ROOT / "data/processed" / a.out).write_text(json.dumps(pick), encoding="utf-8")
 
 
 if __name__ == "__main__":

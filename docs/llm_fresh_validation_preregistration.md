@@ -20,3 +20,6 @@ Primary: includes lost to the both-low exclusion, pooled over all fresh reviews,
 Human verifies includes, disputes and an audit sample. Not claimed: real-search performance, 3% human share.
 ## Deviations log
 Maintained in docs/COMPARISON.md section U.
+
+## Amendment 1 (2026-12-04, after selection under the original rules but BEFORE any fresh review was pooled or scored)
+Original rules (scripts/34 --exclude-other-mined, seed 0, n=25) found only 9 eligible reviews (5-47 table-cited PMIDs each; upper bound 162 includes), far short of the ~299 includes needed for a 99% recall claim, and several of the 9 are only loosely cardiology (liver outcomes, beta-cell function, endothelial function). Amendment: the eligibility drug regex additionally accepts P2Y12 / dual antiplatelet / DAPT / ferric carboxymaltose / derisomaltose / intravenous iron / tolvaptan / treprostinil (post-2010 drug classes whose reviews often omit the drug name from the title). All other rules, the BAD title regex, MIN_RECENT 5, the 60% trial share and seed 0 are unchanged. The draw is re-run once under the amended rule; the final list is whatever it returns (up to 25). No outcome data have been seen.
