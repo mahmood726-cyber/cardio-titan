@@ -312,3 +312,11 @@ Using ClinicalTrials.gov's own reference list for each linked NCT (type RESULT /
 - Pre-set bar (a) false-accept <= 1/60: NOT met (2/60). By rule (c), content linking is REJECTED and not applied to the 1,709 unlinked records. Bar (b) coverage >=0.60 on present: met (0.95).
 - Reading: the verifier is accurate when the right trial is offered, but accepts a wrong trial about 1 time in 30 when it is not, and the generator offers the true trial only 57% of the time, so the usable gain is at most ~half of the unlinked includes. Verifier reasons were generic (self-reported), a further reason for caution.
 - Bars were not changed after the run. A stricter two-verifier agreement rule could be tested as a NEW pre-registration on fresh gold pairs.
+
+## Q. Content linkage v2, two-verifier agreement on fresh gold pairs (pre-registration Q; development pools; 2026-12-04)
+- Generator v2 (arm-group text instead of the unavailable conditions table, top-10; Amendment 1): true NCT in top-10 for 357/611 = 0.584 (CI 0.545-0.623), barely above v1 (0.568). The generator, not the verifier, is the ceiling.
+- Fresh 120 gold records (none from test O): present 60, absent 60; two independent verifiers (forward / reversed candidate order); a link counts only when both pick the same NCT.
+- Present: agreed-correct 53/60 = 0.88 (CI 0.778-0.942), agreed-wrong 0, not accepted 7. Absent: agreed false accepts 1/60 (Wilson upper 0.089). Single verifiers: forward 57/60 correct, 1/60 false; reverse 54/60 correct, 1/60 false.
+- Pre-set bars: (a) false accepts <= 1/60: MET (1/60, borderline; upper bound 8.9%); (b) correct >= 0.60: MET (0.88).
+- Deviations: forward-0 verifier read a condensed dump; reverse-1 verifier read a flattened copy (both only because the input file was too big for the Read tool). Verifiers counted a paper's secondary/sub-analysis as matching the parent trial's registration (same convention as RESULT/DERIVED links).
+- Consequence under the pre-set rule: content links are CANDIDATE links; any record excluded on registry data via a content link needs human confirmation. Expected reach is about 0.58 x 0.88 = ~51% of linkable unlinked trials.
