@@ -7,3 +7,7 @@ Verifier test set (seeded, fresh): 60 gold records with the true NCT among the 1
 Two independent verifier runs on every record (separate subagents; the second sees the candidates in REVERSED order). A link is accepted ONLY if both pick the same candidate (same NCT). Truth hidden.
 Pre-set bars (fixed now): a. false accepts on "absent" <= 1/60 (Wilson upper bound reported); b. correct accepted links on "present" >= 0.60 (CI reported). If a fails, content linking is dropped for good; if both pass, the rule is applied to unlinked records ONLY as a candidate link needing human confirmation for any link used to EXCLUDE a record (never auto-exclude on a content link).
 Not claimed: 99% lower bound, 3% human share on real searches.
+
+Amendment 1 (2026-12-04, before any run): the local AACT snapshot has no conditions.txt. Generator v2 therefore uses design_groups (arm-group titles + descriptions) in place of conditions text; top-10 unchanged. Bars, test design and rules unchanged.
+
+Application note (2026-12-04, after bars were met): rule applied to the unlinked records that would still reach a human (not both-reviewers-low): 342 records (unique PMIDs deduplicated). Same two-verifier agreement rule (forward / reversed order), JSONL inputs of ~57 records. Accepted links are CANDIDATE links; any exclusion that depends on one needs human confirmation. Results exploratory.
