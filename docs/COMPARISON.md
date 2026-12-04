@@ -285,3 +285,11 @@ Pre-registered bar (0 additional positives lost among the 47 linked real-search/
 ## Link validation (exploratory): which record-to-NCT links are the study's own
 
 Using ClinicalTrials.gov's own reference list for each linked NCT (type RESULT / DERIVED / BACKGROUND; `scripts` inline analysis on `outputs/structured_eval2.pkl`): of 2,467 records, 758 link to an NCT. Links found only through the CT.gov linked-publication lists were 64% BACKGROUND (50 of 78) - i.e. a trial's cited background paper, not the trial itself - so that source is unreliable. Links from the article text were 575 DERIVED + 56 RESULT, 13 BACKGROUND, 36 not listed. Restricting study-level collapse to validated links (RESULT or DERIVED) keeps the gain: reads 0.78x (real + GLP-1) and 0.74x (fresh topics), recall unchanged, human share 30.0% -> 23.4% and 4.1% -> 3.0%. Registry reviewer C on validated links only: removes 37 of 179 (20.7%) real-search/GLP-1 records and 6 of 76 topic records with 0 positives lost; on unvalidated links 6 of 20 and 1 of 27 (0 lost). So the registry lever survives validation.
+
+## M. Inclusion-list prior, leave-one-review-out (pre-registration M; development pools, exploratory; 2026-12-04)
+- Drug-review mining (20/topic, 2019+) finished: only 2 eligible reviews (PMC13810379, PMC13818809). Test K stays underpowered; filters not loosened.
+- 2,467 records, 18 reviews, 208 positives. Prior = PMID or validated NCT is a positive in another review.
+- Enrichment: positives 40.0% with the prior (60/150, CI 0.325-0.480) vs 6.4% without (148/2317, CI 0.055-0.075).
+- Safety value: the both-low rule misses 1 positive; it carries no prior, so 0 rescued. Cost 11 extra reads (0.45%). Verdict by pre-set bars: NOT useful as a safety net.
+- Combined (both-low + prior rescue + one read per validated NCT): 475 reads = 19.3% of records, recall 0.9952 (CI 0.973-0.999), 1 miss in 208.
+- Reading: the prior is a strong ranking signal (6x enrichment) but did not rescue the one miss. Not a route to 3% human share; 99% lower bound still not shown.
