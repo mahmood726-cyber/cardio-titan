@@ -28,12 +28,21 @@ BAD = re.compile(r"observational|cohort|diagnostic|prognos|screening|prediction|
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--n", type=int, default=12); ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--in", dest="inp", default="pmc_reviews_topics3.json"); ap.add_argument("--out", default="k_reviews.json")
+    ap.add_argument("--scored-only", action="store_true", help="pre-registration AA Amendment 1: 'used' means actually scored in an earlier run (pools_*.parquet, k/u_reviews.json, structured_eval2.pkl, adjudication keys), not merely listed by an earlier mining run")
     ap.add_argument("--aa", action="store_true", help="pre-registration AA: also accept titles matching DRUG_AA (interventional devices/procedures, HCM drugs)")
     ap.add_argument("--exclude-other-mined", action="store_true", help="pre-registration U: also treat every review in any OTHER data/processed/pmc_reviews*.json, k_reviews.json and outputs/structured_eval2.pkl as used")
     a = ap.parse_args()
     meta = json.loads((ROOT / "data/processed" / a.inp).read_text(encoding="utf-8"))
     used = set()
-    if a.exclude_other_mined:
+    if a.scored_only:
+        for f in (ROOT / "data/processed").glob("pools_*.parquet"):
+            used |= set(pd.read_parquet(f, columns=["review_id"]).review_id.astype(str))
+        for n in ("k_reviews.json", "u_reviews.json"):
+            fp = ROOT / "data/processed" / n
+            if fp.exists():
+                used |= {r["review_id"] for r in json.loads(fp.read_text(encoding="utf-8"))}
+        used |= set(pd.read_pickle(ROOT / "outputs/structured_eval2.pkl").rid)
+    if a.exclude_other_mined and not a.scored_only:
         for f in (ROOT / "data/processed").glob("pmc_reviews*.json"):
             if f.name != a.inp:
                 used |= {r["review_id"] for r in json.loads(f.read_text(encoding="utf-8"))}

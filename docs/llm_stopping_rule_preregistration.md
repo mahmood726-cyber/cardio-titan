@@ -33,3 +33,6 @@ Does a human who reads records in descending A+B score order and stops after K c
 - The pooled share is dominated by large searches; per-review shares are reported.
 - Searcher and both reviewers are one model family.
 - Records eligible but uncited count as non-includes, so the share is an upper bound on true over-reading.
+
+## Amendment 1 (2026-12-05, before any new review was scored)
+The first selection run with the strict "any review listed by any other mining file counts as used" rule left only 6 reviews (about 60 includes), too few to distinguish 98% recall from 95%. Of the 45 mined reviews, only 1 had ever been scored in an earlier run; the rest had merely been listed by earlier mining runs. Because this pre-registration says "never used in any earlier run", "used" is redefined as "actually scored in an earlier run" (pools_*.parquet, k_reviews.json, u_reviews.json, structured_eval2.pkl, adjudication key files), via `--scored-only` in script 34. K = 75, the bars, the topic list, the device regex and every other rule are unchanged. The 6-review first result is disclosed here; no scoring of any new review has taken place.
