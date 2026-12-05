@@ -17,15 +17,15 @@ RCT_FILTER = ("(randomized controlled trial[pt] OR controlled clinical trial[pt]
               "OR trial[tiab] OR groups[tiab]) NOT (animals[mh] NOT humans[mh])")
 
 
-def load():
-    return json.loads((ROOT / "data/processed/u_reviews.json").read_text(encoding="utf-8"))
+def load(name="u_reviews.json"):
+    return json.loads((ROOT / "data/processed" / name).read_text(encoding="utf-8"))
 
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("mode", choices=["criteria", "build"]); ap.add_argument("--dir", required=True)
-    ap.add_argument("--cap", type=int, default=100); ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--cap", type=int, default=100); ap.add_argument("--reviews", default="u_reviews.json"); ap.add_argument("--tag", default="u", help="output tag: pools_<tag>.parquet, <tag>_search_survey.csv (pre-registration AA uses u2)"); ap.add_argument("--seed", type=int, default=0)
     a = ap.parse_args(); D = Path(a.dir); D.mkdir(parents=True, exist_ok=True)
-    revs = load()
+    revs = load(a.reviews)
     if a.mode == "criteria":
         order = []
         for i, r in enumerate(revs):
@@ -66,9 +66,9 @@ def main():
         surv.append(dict(review_id=rid, status="ok", hits=v["count"], n_pos=len(pos), n_retrieved=len(retrieved), search_recall=round(len(retrieved) / len(pos), 3) if pos else None,
                          n_sampled=len(samp), n_others=len(others)))
         texts[rid] = dict(title=r["review_title"], abstract=r["review_abstract"], mesh=r["review_mesh"])
-    df = pd.DataFrame(rows); df.to_parquet(ROOT / "data/processed/pools_u.parquet", index=False)
-    (ROOT / "data/processed/pools_u.parquet.texts.json").write_text(json.dumps(texts), encoding="utf-8")
-    pd.DataFrame(surv).to_csv(ROOT / "outputs/u_search_survey.csv", index=False)
+    df = pd.DataFrame(rows); df.to_parquet(ROOT / f"data/processed/pools_{a.tag}.parquet", index=False)
+    (ROOT / f"data/processed/pools_{a.tag}.parquet.texts.json").write_text(json.dumps(texts), encoding="utf-8")
+    pd.DataFrame(surv).to_csv(ROOT / f"outputs/{a.tag}_search_survey.csv", index=False)
     print(pd.DataFrame(surv).to_string(index=False)); print(f"pools: reviews={df.review_id.nunique()} records={len(df)} includes={int(df.label.sum())}")
 
 
