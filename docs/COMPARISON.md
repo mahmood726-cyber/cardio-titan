@@ -366,3 +366,22 @@ Pre-registered in `docs/llm_third_reviewer_preregistration.md` before any review
 - The benefit is real but not enough: non-include share falls from 31% to 14%, still far above the 3-5% target. The 80+ score band holds 91 non-includes that no scorer separated.
 - Same model family as A and B; errors may be correlated.
 - Files: `scripts/42_third_reviewer_report.py`, `outputs/w_report.json` (local).
+
+## X. Full-evidence reviewer D: abstract + ClinicalTrials.gov record + open-access full-text Methods (pre-registration X, FAILED its safety bar)
+
+Pre-registered in `docs/llm_full_evidence_preregistration.md` (Amendment 1 written before any D score). Evidence came from Europe PMC (PMCID, OA flag, NCT links), the ClinicalTrials.gov v2 API (design, arms, eligibility, primary outcomes) and PMC OA full-text Methods. Unpaywall was not used because it requires a contact email.
+
+Coverage of the 885 pool records: 278 of 807 unique PMIDs link to an NCT, 286 are OA, 373 have a PMCID. Of the 444 records kept by rule U, 311 (70%) have registry or full-text evidence, including 128 of 152 includes. Reviewer D (Opus) scored those 311.
+
+| | Rule U | Rule X |
+|---|---|---|
+| Includes lost | 3 of 155 | 4 of 155 (1 more) |
+| Pool share sent to a human | 50.2% | 42.8% |
+| Real-search share | 32.1% | 24.2% |
+| Real-search non-include share | 31.3% | 23.4% |
+| Reads per include | about 41 | 31.0 |
+
+- D excluded 65 of 311 records, 1 of them an include. **Bar 1 failed**; X is not adopted. No tuning followed.
+- The extra include lost is PMC12642075 / PMID 30565096, a phase 1 pharmacokinetic study in healthy volunteers that the broad semaglutide adverse-effects review cited. Reviewer C (section W) rejected the same record. The reviewers read it as off-population; the review's actual rule was looser than its stated criteria. This is a criteria-conditioning failure, not a weak-model failure.
+- Extra evidence helped less than C on throughput (C: 14.3% non-include share, D: 23.4%), because D covers only 70% of kept records and was told not to score low when unsure.
+- Files: `scripts/43_fetch_evidence.py`, `scripts/44_full_evidence_report.py`.
