@@ -24,3 +24,6 @@ Order by descending A+B (A = frozen v1 prompt, B = frozen v3 prompt), ties rando
 - Sampled negatives stand for many real hits (weights up to about 100), so stopping points are estimated coarsely; this is the main weakness of a sampled evaluation.
 - If fewer than 5 reviews reach 2,000 hits the test is reported as underpowered and no bar is claimed.
 - One model family for searcher and both reviewers; negatives include eligible but uncited trials.
+
+## Amendment 1 (2026-12-05, before any A/B score exists for these pools)
+Mining produced 26 eligible never-scored reviews; their blind AI-written queries retrieved 73 to 6,054 hits. Only 4 reached the pre-registered 2,000-hit threshold: PMC12577940 (3,502 hits), PMC12727544 (6,054), PMC12588854 (4,346) and PMC12515520 (2,484), with 32 retrieved includes in total. Fewer than 5 reviews, so by the rule above the test is **underpowered and no pass/fail claim is made**. The four are scored anyway as a descriptive large-search result (K = 75 and K = 100 unchanged; no bar claimed; recall and share reported per review). No threshold, rule or selection change is made. The other 22 reviews are not scored.
