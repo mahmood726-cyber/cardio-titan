@@ -385,3 +385,25 @@ Coverage of the 885 pool records: 278 of 807 unique PMIDs link to an NCT, 286 ar
 - The extra include lost is PMC12642075 / PMID 30565096, a phase 1 pharmacokinetic study in healthy volunteers that the broad semaglutide adverse-effects review cited. Reviewer C (section W) rejected the same record. The reviewers read it as off-population; the review's actual rule was looser than its stated criteria. This is a criteria-conditioning failure, not a weak-model failure.
 - Extra evidence helped less than C on throughput (C: 14.3% non-include share, D: 23.4%), because D covers only 70% of kept records and was told not to score low when unsure.
 - Files: `scripts/43_fetch_evidence.py`, `scripts/44_full_evidence_report.py`.
+
+## Y. Reviewer E conditioned on each review's own eligibility criteria (pre-registration Y, FAILED its safety bar)
+
+Pre-registered in `docs/llm_review_criteria_preregistration.md` and pushed before any E score existed. Reviewer E (Opus) saw the review's own Methods eligibility text (12 of 14 reviews; two fell back to abstract-derived criteria), plus abstract and registry/OA-Methods evidence, on all 444 records kept by rule U.
+
+| | Rule U | Rule Y (as run) |
+|---|---|---|
+| Includes lost | 3 of 155 | 5 of 155 (2 more) |
+| Pool share sent to a human | 50.2% | 35.9% |
+| Real-search share | 32.1% | 13.4% |
+| Real-search non-include share | 31.3% | 12.6% |
+| Reads per include | about 41 | 17.2 |
+
+- E excluded 126 of 444, 2 of them includes. **Bar 1 failed**; Y is not adopted and nothing was tuned afterwards.
+- **Deviation (transcription error):** in batch 5 the agent swapped the score and reason of two records. The STEP 8 semaglutide-versus-liraglutide trial (PMID 35015037, review PMC12642075) received 20 with a stent reason; a stent record received 75 with a semaglutide reason. Corrected, STEP 8 scores 75 and is not lost, so the include loss is 1 more (4 of 155), not 2, and shares change by about one record. Bar 1 fails either way. Alignment of reasons to titles was checked on batch 5 and on the lost records only, not on every batch.
+- The genuine loss (PMC12377639, PMID 37821166) is a clopidogrel-versus-aspirin monotherapy comparison cited by a review of P2Y12 monotherapy versus DAPT. Reviewer C lost the same record. The review's own eligibility text does not rescue it.
+- Throughput is the best of the four attempts (non-include share 12.6%, 17.2 reads per include) but still 4 times the 3-5% target.
+- Files: `scripts/45_review_eligibility.py`, `scripts/46_review_criteria_report.py`.
+
+## Overall status of the screening-rule search (U, W, X, Y)
+
+Every rule that cuts reads below the frozen two-reviewer baseline loses 1-2 further includes of 155 on these fresh reviews; the lost trials are ones the review cited despite wording that excludes them. No tested rule meets both targets (99% recall lower bound, 3-5% non-include reads).
