@@ -445,3 +445,21 @@ Selection left only 6 reviews (3 mavacamten/aficamten myosin-inhibitor reviews, 
 - Pooled share on this set is dominated by small searches, so this test cannot confirm or refute the 10.6% figure at large scale; it does support the reads-per-include figure.
 - **Deviations:** reviewer B batch 2 omitted one record (PMID 30522667); it was scored in a one-record follow-up with the identical B prompt (score 20) and merged. Only 6 reviews qualified, so the test is small; recall is measured, not certified.
 - Files: `scripts/48_make_ab_batches.py`, `scripts/49_stop_rule_report.py`; `scripts/40_fresh_pools.py` parametrised (`--reviews`, `--tag`).
+
+## AB. Large searches (pre-registration AB: underpowered by its own rule, descriptive only; the stop rule is NOT safe here)
+
+Pre-registered in `docs/llm_large_search_preregistration.md`. 26 eligible never-scored reviews were mined; only 4 reached the pre-registered 2,000 hits (PMC12515520: 2,484; PMC12577940: 3,502; PMC12588854: 4,346; PMC12727544: 6,054). Fewer than 5, so by the pre-registered rule no pass/fail claim is made (Amendment 1, written before scoring). The four were scored anyway: 354 records, 32 includes, 16,386 hits. Same A and B reviewers, K unchanged.
+
+| Policy | Recall | Includes lost | Share of hits read | Reads per include |
+|---|---|---|---|---|
+| Stop after 75 consecutive non-includes | 62.5% | 12 of 32 | 2.7% (replicated estimate 2.3%) | 22 |
+| Stop after 100 | 71.9% | 9 of 32 | 4.7% | 33 |
+| Stop after 150 / 300 / 600 (replicated estimate) | 76% / 84% / 84% | 7.6 / 5 / 5 | 6% / 12% / 20% | 42 / 75 / 120 |
+| Stop after 1,000 (replicated estimate) | 99.8% | 0.1 | 43% | 222 |
+| Frozen both-low rule (A<25 and B<25 excluded) | 100% | 0 of 32 | 27.5% (27.3% non-includes) | 16,386 hits x 0.275 / 32 = about 140 |
+
+- **The stop rule fails on large searches.** In every case the loss is not a ranking failure of the top includes (median A+B of includes is 113-193; the both-low rule loses none) but crowding: these reviews sit inside very large drug classes (SGLT2, GLP-1), so hundreds of on-topic non-includes outrank some includes. One review (PMC12577940) has 1 of 6 includes found even at K = 600; its includes score low.
+- **Checked as an estimator artifact and ruled out.** With sampled negatives weighing 26-83 real hits each, a single negative can form a block longer than K. A replicated-population simulation (script 50: each sampled negative replicated by its weight, tied scores interleaved at random, 60-100 draws) gives the same recall (62.5% at K = 75), so the finding is not a weighting artifact. The same estimator reproduces the earlier 67/67 on the 6-review set.
+- **What this does to earlier claims:** the 10.6% share at 98.7% recall (section Z) came from a set with only two large searches and from a K chosen post hoc; the 100% recall on 6 small searches (section AA) is real but those searches were small. Neither generalises to large searches. The only rule that kept every include on every fresh set so far is the static both-low exclusion, at about 27-33% of hits read.
+- **Deviations:** (1) reviewer B batches 3-5 were first scored by an agent that printed abstracts truncated to 600-1,100 characters and left helper scripts in the folder; those outputs were discarded (kept as `*_truncated_read.json`) and the three batches were re-run with an explicit full-read instruction before any result was inspected. (2) In earlier sets (U, AA) agents were not asked to disclose whether they read abstracts in full; no such disclosure exists for them, so that risk is unquantified there. (3) Only 4 of 26 searches reached 2,000 hits, so n is tiny (32 includes).
+- **Files:** `scripts/50_stop_rule_replicated.py`; pools `pools_ab.parquet` (all 26) and `pools_ab4.parquet` (the 4 scored).
