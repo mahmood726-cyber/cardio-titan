@@ -427,3 +427,21 @@ On the 14 fresh pools (19,329 real hits, 155 includes; negatives are a random sa
 - The pooled share is dominated by large searches. The 6,753-hit review reads 2.7%; reviews with 45-330 hits read 38-100% because the stop needs about K non-includes whatever the search size.
 - **Caveats:** K was picked after seeing these pools, so this is exploratory, not a result. Recall is measured, not certified. Weighted negatives are coarse (up to about 80 real hits per sampled negative), so stopping points are estimated with noise. A heuristic stop cannot be certified.
 - Next step: a pre-registered confirmatory test with K frozen in advance on new reviews (including mavacamten).
+
+## AA. Confirmatory test of the score-order stop rule on new reviews (pre-registration AA: Bar 1 PASSED, Bar 2 FAILED)
+
+Pre-registered in `docs/llm_stopping_rule_preregistration.md` (K = 75 fixed before mining; Amendments 1 and 2 written before any score existed). New reviews from a new interventional/device topic list plus mavacamten/aficamten, none scored in any earlier run. Same A (v1) and B (v3) reviewers; pool cap raised to 150.
+
+Selection left only 6 reviews (3 mavacamten/aficamten myosin-inhibitor reviews, 2 drug-coated balloon reviews, 1 femoropopliteal paclitaxel-device review): 579 records, 67 includes, 2,095 real hits, search recall 1.0 on all six. Amendment 1 (redefine "used" as "actually scored") changed nothing; the other TAVI/imaging reviews had really been scored before.
+
+| Policy (read in A+B order) | Recall | Includes lost | Share of hits read | Reads per include |
+|---|---|---|---|---|
+| Stop after 75 consecutive non-includes (primary) | 100% (67/67) | 0 | 39.7% | 12.4 |
+| Stop after 100 (secondary) | 100% | 0 | 47.0% | 14.7 |
+
+- **Bar 1 (recall >= 0.98): passed**, 0 of 67 lost. One-sided 95% lower bound on recall for 0 of 67 is about 0.956, so this supports roughly 96% recall, not 99%. The earlier 14 reviews gave 98.7% at K = 75 (exploratory).
+- **Bar 2 (share <= 10% of hits): failed**, 39.7% (bootstrap 5th-95th percentile 32.4-48.3%). This was mechanical: searches of 241-579 hits cannot go below about 75/hits. Per review, reads after the last include were 76.0-76.9, exactly the stop rule's fixed cost.
+- **Reads per include is the size-robust number: 12.4 here against about 13 on the earlier 14 reviews** (10.6% of 19,329 hits for 155 includes). So the cost per include is about 12-13 reads in both sets; the share depends on search size. Small searches are cheap to read in full anyway.
+- Pooled share on this set is dominated by small searches, so this test cannot confirm or refute the 10.6% figure at large scale; it does support the reads-per-include figure.
+- **Deviations:** reviewer B batch 2 omitted one record (PMID 30522667); it was scored in a one-record follow-up with the identical B prompt (score 20) and merged. Only 6 reviews qualified, so the test is small; recall is measured, not certified.
+- Files: `scripts/48_make_ab_batches.py`, `scripts/49_stop_rule_report.py`; `scripts/40_fresh_pools.py` parametrised (`--reviews`, `--tag`).
