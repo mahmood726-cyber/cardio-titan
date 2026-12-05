@@ -21,12 +21,14 @@ DRUG = re.compile(r"apixaban|rivaroxaban|edoxaban|dabigatran|\bDOACs?\b|\bNOACs?
                   r"mavacamten|dapagliflozin|empagliflozin|canagliflozin|ertugliflozin|sotagliflozin|SGLT-?2|gliflozin|finerenone|semaglutide|dulaglutide|tirzepatide|GLP-1|"
                   r"evolocumab|alirocumab|inclisiran|bempedoic|evinacumab|PCSK9|icosapent|tafamidis|patiromer|zirconium|macitentan|riociguat|selexipag|sotatercept|andexanet|idarucizumab", re.I)
 DRUG_U = re.compile(r"P2Y12|dual antiplatelet|DAPT|ferric carboxymaltose|derisomaltose|intravenous iron|tolvaptan|treprostinil", re.I)   # pre-registration U, Amendment 1 (added before any fresh review was scored)
+DRUG_AA = re.compile(r"drug-(coated|eluting) balloon|paclitaxel-coated|sirolimus-coated|\bTAVI\b|\bTAVR\b|transcatheter|\bIVUS\b|intravascular ultrasound|optical coherence|fractional flow reserve|imaging-guided|physiology-guided|complete revasculari|left main|bioresorbable|lithotripsy|chronic total occlusion|catheter ablation|pulsed field|cryoballoon|conduction system pacing|leadless|MitraClip|mavacamten|aficamten|hypertrophic cardiomyopathy", re.I)   # pre-registration AA (written before mining)
 BAD = re.compile(r"observational|cohort|diagnostic|prognos|screening|prediction|machine learning|obesity|weight|body composition|gastrointestinal|tendon|venous|thromboembol|stroke|thrombolysis|cancer|tumou?r|oncolog|covid|pregnan|neonat|real-world|registry|case-control", re.I)
 
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--n", type=int, default=12); ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--in", dest="inp", default="pmc_reviews_topics3.json"); ap.add_argument("--out", default="k_reviews.json")
+    ap.add_argument("--aa", action="store_true", help="pre-registration AA: also accept titles matching DRUG_AA (interventional devices/procedures, HCM drugs)")
     ap.add_argument("--exclude-other-mined", action="store_true", help="pre-registration U: also treat every review in any OTHER data/processed/pmc_reviews*.json, k_reviews.json and outputs/structured_eval2.pkl as used")
     a = ap.parse_args()
     meta = json.loads((ROOT / "data/processed" / a.inp).read_text(encoding="utf-8"))
@@ -52,7 +54,7 @@ def main():
         recent = [p for p in trials if str(recs[p]["year"]).isdigit() and int(recs[p]["year"]) >= 2016]
         why = None
         if r["review_id"] in used: why = "used before"
-        elif not (DRUG.search(t) or (a.exclude_other_mined and DRUG_U.search(t))): why = "title has no post-2010 drug"
+        elif not (DRUG.search(t) or (a.exclude_other_mined and DRUG_U.search(t)) or (a.aa and DRUG_AA.search(t))): why = "title has no post-2010 drug"
         elif BAD.search(t): why = "title excluded"
         elif len(recent) < MIN_RECENT: why = f"only {len(recent)} recent trials (min {MIN_RECENT})"
         elif len(trials) / len(r["pmids"]) < 0.6: why = "<60% of cited PMIDs are trials"

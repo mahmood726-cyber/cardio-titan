@@ -53,6 +53,16 @@ DRUGS2 = {   # second drug list (fresh-validation mining, pre-registration U); f
     "mi_adj2": '(TITLE:"beta-blocker" AND TITLE:"myocardial infarction" OR TITLE:colchicine OR TITLE:"influenza vaccine")',
 }
 
+DRUGS3 = {   # third list (pre-registration AA): interventional procedures and devices, plus HCM drugs; TITLE only
+    "dcb": '(TITLE:"drug-coated balloon" OR TITLE:"drug-eluting balloon" OR TITLE:"paclitaxel-coated" OR TITLE:"sirolimus-coated")',
+    "tavi": '(TITLE:TAVI OR TITLE:TAVR OR TITLE:"transcatheter aortic")',
+    "imaging_pci": '(TITLE:IVUS OR TITLE:"intravascular ultrasound" OR TITLE:"optical coherence tomography" OR TITLE:"fractional flow reserve" OR TITLE:"imaging-guided" OR TITLE:"physiology-guided")',
+    "revasc": '(TITLE:"complete revascularization" OR TITLE:"complete revascularisation" OR TITLE:"left main" OR TITLE:"bioresorbable" OR TITLE:"lithotripsy" OR TITLE:"chronic total occlusion")',
+    "rhythm_device": '(TITLE:"catheter ablation" OR TITLE:"pulsed field" OR TITLE:cryoballoon OR TITLE:"conduction system pacing" OR TITLE:leadless)',
+    "mitral": '(TITLE:MitraClip OR TITLE:"transcatheter edge-to-edge" OR TITLE:"transcatheter mitral" OR TITLE:"transcatheter tricuspid")',
+    "hcm": '(TITLE:mavacamten OR TITLE:aficamten OR TITLE:"hypertrophic cardiomyopathy")',
+}
+
 
 def get(url, params=None, tries=3):
     for k in range(tries):
@@ -77,17 +87,18 @@ def main():
     ap.add_argument("--any-query", action="store_true", help="with --broad: keep reviews even without an extractable printed strategy; writes pmc_reviews_topics3.json")
     ap.add_argument("--drugs", action="store_true", help="drug-name topics (first marketed 2011+); keeps reviews without a printed strategy; writes pmc_reviews_topics3.json")
     ap.add_argument("--drugs2", action="store_true", help="second drug list DRUGS2; writes the file named by --out")
-    ap.add_argument("--out", default=None, help="output filename under data/processed (required with --drugs2; never overwrites an existing file)")
+    ap.add_argument("--drugs3", action="store_true", help="third list DRUGS3 (interventional procedures/devices, HCM drugs); writes the file named by --out")
+    ap.add_argument("--out", default=None, help="output filename under data/processed (required with --drugs2/--drugs3; never overwrites an existing file)")
     ap.add_argument("--broad", action="store_true", help="broad cardiology topic list; keeps only reviews with an extractable printed PubMed strategy; writes pmc_reviews_topics2.json")
     a = ap.parse_args()
     raw = ROOT / "data/raw/pmc"; raw.mkdir(parents=True, exist_ok=True)
     out, seen = [], set()
-    if a.drugs or a.drugs2:
+    if a.drugs or a.drugs2 or a.drugs3:
         a.broad = a.any_query = True
-    if a.drugs2:
+    if a.drugs2 or a.drugs3:
         if not a.out or (ROOT / "data/processed" / a.out).exists():
             raise SystemExit("--drugs2 needs a new --out filename (refusing to overwrite)")
-    topics = DRUGS2 if a.drugs2 else (DRUGS if a.drugs else (BROAD if a.broad else TOPICS))
+    topics = DRUGS3 if a.drugs3 else DRUGS2 if a.drugs2 else (DRUGS if a.drugs else (BROAD if a.broad else TOPICS))
     for topic, q in topics.items():
         full = (f'(OPEN_ACCESS:y) AND (TITLE:"meta-analysis" OR TITLE:"systematic review" OR TITLE:"network meta") AND {q} '
                 f'AND PUB_YEAR:[{a.from_year} TO 2026] AND SRC:MED NOT TITLE:protocol NOT TITLE:observational')
@@ -116,7 +127,7 @@ def main():
                 mesh = [m["descriptorName"] for m in c.get("meshHeadingList", {}).get("meshHeading", [])]
                 out.append(dict(review_id=rid, review_pmid=c["pmid"], review_title=c["title"], review_abstract=c.get("abstractText", ""), review_mesh=mesh,
                                 review_year=c.get("pubYear", ""), pmids=ex["pmids"], basis="table", n_refs=0, topic=topic, has_query=qq is not None))
-    (ROOT / "data/processed" / (a.out if a.drugs2 else ("pmc_reviews_topics3.json" if a.any_query else "pmc_reviews_topics2.json") if a.broad else "pmc_reviews_topics.json")).write_text(json.dumps(out), encoding="utf-8")
+    (ROOT / "data/processed" / (a.out if (a.drugs2 or a.drugs3) else ("pmc_reviews_topics3.json" if a.any_query else "pmc_reviews_topics2.json") if a.broad else "pmc_reviews_topics.json")).write_text(json.dumps(out), encoding="utf-8")
     print("kept", len(out), {t: sum(o["topic"] == t for o in out) for t in topics})
 
 
