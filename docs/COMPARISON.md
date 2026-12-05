@@ -463,3 +463,21 @@ Pre-registered in `docs/llm_large_search_preregistration.md`. 26 eligible never-
 - **What this does to earlier claims:** the 10.6% share at 98.7% recall (section Z) came from a set with only two large searches and from a K chosen post hoc; the 100% recall on 6 small searches (section AA) is real but those searches were small. Neither generalises to large searches. The only rule that kept every include on every fresh set so far is the static both-low exclusion, at about 27-33% of hits read.
 - **Deviations:** (1) reviewer B batches 3-5 were first scored by an agent that printed abstracts truncated to 600-1,100 characters and left helper scripts in the folder; those outputs were discarded (kept as `*_truncated_read.json`) and the three batches were re-run with an explicit full-read instruction before any result was inspected. (2) In earlier sets (U, AA) agents were not asked to disclose whether they read abstracts in full; no such disclosure exists for them, so that risk is unquantified there. (3) Only 4 of 26 searches reached 2,000 hits, so n is tiny (32 includes).
 - **Files:** `scripts/50_stop_rule_replicated.py`; pools `pools_ab.parquet` (all 26) and `pools_ab4.parquet` (the 4 scored).
+
+## AC. Continuous active learning on the scored pools (pre-registration AC: FAILED; CAL adds nothing)
+
+Pre-registered in `docs/llm_active_learning_preregistration.md` before any result: development on pools_u + pools_u2 (20 reviews, 222 includes, 21,312 hits), a single test on pools_ab4 (4 large-search reviews, 32 includes). Simulation only, no new AI scoring (`scripts/51_active_learning_sim.py`; replicated-population estimator, 20 draws). Rankers: S = static A+B, C = per-review logistic regression on [A, B, TF-IDF] retrained every 25 reads once 20 labels with 3 includes exist. Stop after K consecutive non-includes, K in {75, 150, 300, 600}.
+
+Development (recall / share of hits read):
+
+| K | Static S | CAL C |
+|---|---|---|
+| 75 | 98.7% / 12.4% | 97.7% / 11.5% |
+| 150 | 99.3% / 19.3% | 99.3% / 19.0% |
+| 300 | 99.6% / 29.5% | 99.9% / 30.4% |
+| 600 | 100% / 44.0% | 100% / 42.7% |
+
+- **Selection rule (lowest share with recall >= 0.98):** static S at K = 75 (CAL at K = 75 was below 0.98). So the chosen policy is the same static rule that already failed on large searches.
+- **Test, chosen policy S, K = 75:** recall 62.5% (20 of 32), share 2.3%. **Both bars not met (recall bar failed).** CAL gave the identical 62.5% / 2.3% at K = 75 and at every K within 0.5 percentage points; recall on the large searches only recovers with K = 300 (84%) at 12% of hits, and not beyond K = 600 (84%, 20%).
+- **Conclusion:** retraining a per-review model on the human's reads did not move recall or workload on these data. The failures on large searches come from includes that the A+B scores rank low (one review has 5 of 6 includes below hundreds of non-includes), which a model trained on a few dozen labels and the same two scores cannot fix.
+- **Caveats:** the simulated model sees only distinct labelled records (replicated negatives are identical), which understates what a real model sees; test n = 32 includes; the development set is mostly small searches. A model trained with richer features (dense biomedical embeddings, per-review fine-tuning) was not tested.
