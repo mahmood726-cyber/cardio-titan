@@ -407,3 +407,23 @@ Pre-registered in `docs/llm_review_criteria_preregistration.md` and pushed befor
 ## Overall status of the screening-rule search (U, W, X, Y)
 
 Every rule that cuts reads below the frozen two-reviewer baseline loses 1-2 further includes of 155 on these fresh reviews; the lost trials are ones the review cited despite wording that excludes them. No tested rule meets both targets (99% recall lower bound, 3-5% non-include reads).
+
+## Z. Oracle bound and human-in-the-loop stopping (EXPLORATORY, K chosen after seeing these data)
+
+Prompted by a literature survey (CAL/ASReview, Repke 2026 stopping-rule benchmark, Bron et al. LLM-seeded CAL, e-discovery elusion sampling). Finding from the survey: no published method certifies >=95% recall per review at under 10% human reading; sub-10% figures come from oracle-stopped active learning. Zero-label LLM screeners land at about 30-60% kept, so the frozen rule's 32% is in line with the field.
+
+On the 14 fresh pools (19,329 real hits, 155 includes; negatives are a random sample of the other hits, weighted to real-search scale), reading in A+B score order (script `47_oracle_bound.py`):
+
+| Reading policy | Recall | Share of hits read by a human |
+|---|---|---|
+| Oracle stop, all 155 includes | 100% | 7.6% |
+| Oracle stop, 3 misses | 98.1% | 4.1% |
+| Static threshold A+B >= 30 (about the frozen rule) | 98.7% | 32.8% |
+| Human reads in A+B order, stop after 75 consecutive non-includes | 98.7% (2 lost) | 10.6% |
+| Same, stop after 100 consecutive non-includes | 99.4% (1 lost) | 12.4% |
+
+- The ranking is good; the stopping rule is what costs reads. A static threshold cannot adapt per review, whereas a human reading in rank order and stopping after a run of non-includes can.
+- Bootstrap over the 14 reviews: K=75 gives median recall 98.7% (5th percentile 97.3%) and share 6.6%-19.6% (5th-95th); K=100 gives median recall 99.4% (5th percentile 98.6%) and share 7.3%-23.9%.
+- The pooled share is dominated by large searches. The 6,753-hit review reads 2.7%; reviews with 45-330 hits read 38-100% because the stop needs about K non-includes whatever the search size.
+- **Caveats:** K was picked after seeing these pools, so this is exploratory, not a result. Recall is measured, not certified. Weighted negatives are coarse (up to about 80 real hits per sampled negative), so stopping points are estimated with noise. A heuristic stop cannot be certified.
+- Next step: a pre-registered confirmatory test with K frozen in advance on new reviews (including mavacamten).
