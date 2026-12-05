@@ -88,17 +88,18 @@ def main():
     ap.add_argument("--drugs", action="store_true", help="drug-name topics (first marketed 2011+); keeps reviews without a printed strategy; writes pmc_reviews_topics3.json")
     ap.add_argument("--drugs2", action="store_true", help="second drug list DRUGS2; writes the file named by --out")
     ap.add_argument("--drugs3", action="store_true", help="third list DRUGS3 (interventional procedures/devices, HCM drugs); writes the file named by --out")
-    ap.add_argument("--out", default=None, help="output filename under data/processed (required with --drugs2/--drugs3; never overwrites an existing file)")
+    ap.add_argument("--drugs4", action="store_true", help="DRUGS and DRUGS2 joined (pre-registration AB, deeper per-topic cap); writes the file named by --out")
+    ap.add_argument("--out", default=None, help="output filename under data/processed (required with --drugs2/--drugs3/--drugs4; never overwrites an existing file)")
     ap.add_argument("--broad", action="store_true", help="broad cardiology topic list; keeps only reviews with an extractable printed PubMed strategy; writes pmc_reviews_topics2.json")
     a = ap.parse_args()
     raw = ROOT / "data/raw/pmc"; raw.mkdir(parents=True, exist_ok=True)
     out, seen = [], set()
-    if a.drugs or a.drugs2 or a.drugs3:
+    if a.drugs or a.drugs2 or a.drugs3 or a.drugs4:
         a.broad = a.any_query = True
-    if a.drugs2 or a.drugs3:
+    if a.drugs2 or a.drugs3 or a.drugs4:
         if not a.out or (ROOT / "data/processed" / a.out).exists():
             raise SystemExit("--drugs2 needs a new --out filename (refusing to overwrite)")
-    topics = DRUGS3 if a.drugs3 else DRUGS2 if a.drugs2 else (DRUGS if a.drugs else (BROAD if a.broad else TOPICS))
+    topics = {**DRUGS, **DRUGS2} if a.drugs4 else DRUGS3 if a.drugs3 else DRUGS2 if a.drugs2 else (DRUGS if a.drugs else (BROAD if a.broad else TOPICS))
     for topic, q in topics.items():
         full = (f'(OPEN_ACCESS:y) AND (TITLE:"meta-analysis" OR TITLE:"systematic review" OR TITLE:"network meta") AND {q} '
                 f'AND PUB_YEAR:[{a.from_year} TO 2026] AND SRC:MED NOT TITLE:protocol NOT TITLE:observational')
@@ -127,7 +128,7 @@ def main():
                 mesh = [m["descriptorName"] for m in c.get("meshHeadingList", {}).get("meshHeading", [])]
                 out.append(dict(review_id=rid, review_pmid=c["pmid"], review_title=c["title"], review_abstract=c.get("abstractText", ""), review_mesh=mesh,
                                 review_year=c.get("pubYear", ""), pmids=ex["pmids"], basis="table", n_refs=0, topic=topic, has_query=qq is not None))
-    (ROOT / "data/processed" / (a.out if (a.drugs2 or a.drugs3) else ("pmc_reviews_topics3.json" if a.any_query else "pmc_reviews_topics2.json") if a.broad else "pmc_reviews_topics.json")).write_text(json.dumps(out), encoding="utf-8")
+    (ROOT / "data/processed" / (a.out if (a.drugs2 or a.drugs3 or a.drugs4) else ("pmc_reviews_topics3.json" if a.any_query else "pmc_reviews_topics2.json") if a.broad else "pmc_reviews_topics.json")).write_text(json.dumps(out), encoding="utf-8")
     print("kept", len(out), {t: sum(o["topic"] == t for o in out) for t in topics})
 
 
